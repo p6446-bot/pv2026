@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الخلايا الشمسية — دليل تفاعلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3fb;
+  --bg-2:#ffffff;
+  --panel:#ffffff;
+  --panel-2:#f2f6fd;
+  --line:#dfe8f6;
+  --blue:#2563eb;
+  --blue-deep:#1d4ed8;
+  --blue-light:#60a5fa;
+  --sky:#0ea5e9;
+  --ink:#0b1a3a;
+  --text:#0f1b33;
+  --muted:#5b6b8c;
+  --muted-2:#93a1c0;
+  --danger:#e11d48;
+  --good:#0d9488;
+  --radius:16px;
+  --shadow:0 4px 18px rgba(37,99,235,.08);
+  --shadow-lg:0 18px 40px rgba(37,99,235,.14);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1200px 620px at 90% -12%, rgba(37,99,235,.10), transparent 60%),
+    radial-gradient(900px 520px at -8% 112%, rgba(14,165,233,.10), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'IBM Plex Sans Arabic','Tajawal',sans-serif;
+  min-height:100vh;
+}
+::selection{ background:var(--blue); color:#fff;}
+h1,h2,h3,h4{ font-family:'Tajawal',sans-serif; margin:0 0 .5em; }
+.mono{ font-family:'JetBrains Mono',monospace; direction:ltr; unicode-bidi:isolate; }
+a{color:var(--blue);}
+button{ font-family:inherit; cursor:pointer; }
+input,select{ font-family:'JetBrains Mono',monospace; }
+svg.icon{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; vertical-align:-4px;}
+
+/* ---------- shell ---------- */
+.shell{
+  display:flex;
+  align-items:flex-start;
+  min-height:calc(100vh - 77px);
+}
+.sidebar{ flex:0 0 340px; width:340px; }
+.main{ flex:1 1 auto; min-width:0; }
+@media (max-width:960px){
+  .shell{ flex-direction:column; }
+  .sidebar{ width:100%; flex-basis:auto; order:2; }
+  .main{ order:1; width:100%; }
+}
+
+/* ---------- header ---------- */
+.topbar{
+  display:flex; align-items:center; gap:16px;
+  padding:16px 28px;
+  border-bottom:1px solid var(--line);
+  background:rgba(255,255,255,.85);
+  position:sticky; top:0; z-index:50;
+  backdrop-filter:blur(10px);
+  box-shadow:0 1px 0 rgba(37,99,235,.04);
+}
+.sun-mark{
+  width:42px;height:42px; border-radius:12px; flex:none;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,var(--blue),var(--sky));
+  box-shadow:0 8px 20px rgba(37,99,235,.35);
+  color:#fff;
+}
+.sun-mark svg{ width:22px; height:22px; }
+.brand{ line-height:1.15; }
+.brand b{ font-size:1.15rem; font-weight:900; letter-spacing:.2px; color:var(--ink);}
+.brand span{ display:block; font-size:.78rem; color:var(--muted); margin-top:2px;}
+.top-progress{ margin-inline-start:auto; display:flex; align-items:center; gap:10px;}
+.top-progress .cells{ display:flex; gap:3px;}
+.top-progress .cell{ width:9px; height:16px; border-radius:2px; background:var(--line);}
+.top-progress .cell.on{ background:linear-gradient(180deg,var(--sky),var(--blue)); box-shadow:0 0 8px rgba(37,99,235,.45);}
+.top-progress small{ color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:.72rem;}
+
+/* ---------- sidebar ---------- */
+.sidebar{
+  border-inline-start:1px solid var(--line);
+  padding:18px;
+  background:var(--bg-2);
+  max-height:calc(100vh - 76px);
+  overflow-y:auto;
+  position:sticky; top:76px; align-self:start;
+}
+.mode-tabs{ display:flex; gap:6px; margin-bottom:16px; background:var(--panel-2); padding:4px; border-radius:12px; border:1px solid var(--line);}
+.mode-tabs button{
+  flex:1; padding:10px 6px; border:0; border-radius:9px; background:transparent; color:var(--muted);
+  font-size:.8rem; font-weight:700; transition:.15s; display:flex; align-items:center; justify-content:center; gap:6px;
+}
+.mode-tabs button.active{ background:var(--blue); color:#fff; box-shadow:0 6px 16px rgba(37,99,235,.3);}
+
+.unit{ margin-bottom:10px; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--panel); box-shadow:var(--shadow);}
+.unit-head{
+  display:flex; align-items:center; gap:10px; padding:12px 14px; cursor:pointer; user-select:none;
+}
+.unit-head .num{
+  width:32px;height:32px;border-radius:10px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;
+  background:linear-gradient(135deg,var(--blue),var(--sky)); color:#fff; border:1px solid transparent;
+  box-shadow:0 4px 10px rgba(37,99,235,.25);
+}
+.unit-head .ttl{ font-weight:700; font-size:.92rem; flex:1; color:var(--ink);}
+.unit-head .chev{ color:var(--muted-2); transition:transform .2s;}
+.unit.open .unit-head .chev{ transform:rotate(90deg); color:var(--blue);}
+.topics{ display:none; padding:2px 10px 10px; }
+.unit.open .topics{ display:block; }
+.topic-btn{
+  display:block; width:100%; text-align:right; background:transparent; border:0;
+  color:var(--muted); padding:9px 10px; border-radius:9px; font-size:.83rem; line-height:1.4;
+  border-inline-start:3px solid transparent;
+}
+.topic-btn:hover{ background:var(--panel-2); color:var(--text);}
+.topic-btn.active{ background:rgba(37,99,235,.08); color:var(--blue-deep); border-inline-start-color:var(--blue); font-weight:700;}
+.topic-btn .dot{ display:inline-block; width:6px;height:6px;border-radius:50%; background:var(--line); margin-inline-start:6px; vertical-align:middle;}
+.topic-btn.visited .dot{ background:var(--sky);}
+
+/* ---------- main ---------- */
+.main{ padding:26px 34px 90px; }
+.page{ max-width:820px; margin:0 auto; }
+.page.wide{ max-width:1000px; }
+@media (max-width:640px){ .main{ padding:18px 16px 70px;} }
+
+.crumbs{ color:var(--muted-2); font-size:.78rem; margin-bottom:10px; font-family:'JetBrains Mono',monospace; max-width:820px; margin-inline:auto; }
+.page h2{ font-size:1.6rem; font-weight:900; margin-bottom:4px; color:var(--ink);}
+.page .sub{ color:var(--muted); margin-bottom:22px; font-size:.95rem;}
+
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px 20px; margin:16px 0; box-shadow:var(--shadow);
+}
+.card h3{ font-size:1.02rem; color:var(--blue-deep); display:flex; align-items:center; gap:8px;}
+.card h3::before{ content:""; width:7px;height:7px;border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--sky));}
+.card p{ color:#33415e; line-height:1.9; font-size:.94rem; margin:.4em 0;}
+.card ul{ margin:.5em 0; padding-inline-start:1.2em; color:#33415e; line-height:1.85; font-size:.94rem;}
+.card li{ margin-bottom:4px;}
+.card li b{ color:var(--ink);}
+
+.note{
+  border:1px dashed var(--sky); background:rgba(14,165,233,.07); border-radius:10px;
+  padding:10px 14px; font-size:.86rem; color:#0c5c86; margin:10px 0;
+}
+.note::before{ content:"ملاحظة — "; font-weight:800; color:var(--sky);}
+.warn{
+  border:1px dashed var(--danger); background:rgba(225,29,72,.06); border-radius:10px;
+  padding:10px 14px; font-size:.86rem; color:#9f1239; margin:10px 0;
+}
+.warn::before{ content:"تنبيه — "; font-weight:800; color:var(--danger);}
+
+.formula{
+  background:var(--ink); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin:10px 0;
+  font-family:'JetBrains Mono',monospace; color:#7dd3fc; font-size:1rem; overflow-x:auto; direction:ltr; text-align:center;
+}
+.grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
+table.spec{ width:100%; border-collapse:collapse; font-size:.87rem; margin:10px 0;}
+table.spec th,table.spec td{ border:1px solid var(--line); padding:8px 10px; text-align:center;}
+table.spec th{ background:var(--panel-2); color:var(--blue-deep);}
+table.spec td{ color:#33415e;}
+
+/* calculator widget */
+.calc{
+  background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0;
+}
+.calc .calc-title{ display:flex; align-items:center; gap:8px; font-weight:700; color:var(--blue-deep); margin-bottom:10px; font-size:.9rem;}
+.calc-row{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;}
+.field{ display:flex; flex-direction:column; gap:4px; flex:1; min-width:120px;}
+.field label{ font-size:.74rem; color:var(--muted);}
+.field input, .field select{
+  background:#fff; border:1px solid var(--line); color:var(--text); border-radius:9px; padding:8px 10px; font-size:.9rem;
+}
+.field input:focus, .field select:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+.calc-btn{
+  background:linear-gradient(135deg,var(--blue),var(--sky)); border:0; color:#fff; font-weight:800;
+  padding:9px 18px; border-radius:9px; font-size:.86rem; box-shadow:0 6px 16px rgba(37,99,235,.28);
+  display:inline-flex; align-items:center; gap:6px;
+}
+.calc-btn.secondary{ background:#fff; border:1px solid var(--blue-light); color:var(--blue-deep); font-weight:700; box-shadow:none;}
+.calc-out{
+  margin-top:10px; padding:10px 14px; border-radius:9px; background:var(--ink); border:1px solid var(--line);
+  font-family:'JetBrains Mono',monospace; color:#5eead4; font-size:.92rem; min-height:20px; direction:ltr; text-align:left; white-space:pre-line;
+}
+.calc-out.empty{ color:var(--muted-2); }
+.calc-out .err{ color:#fda4af;}
+
+/* quiz */
+.quiz-q{ background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:16px; margin:14px 0;}
+.quiz-q .qtext{ font-weight:700; margin-bottom:10px; font-size:.94rem; color:var(--ink);}
+.opt{
+  display:flex; align-items:center; gap:8px; padding:9px 12px; border:1px solid var(--line); border-radius:9px;
+  margin-bottom:8px; cursor:pointer; font-size:.87rem; background:#fff;
+}
+.opt:hover{ border-color:var(--blue-light); }
+.opt.correct{ border-color:var(--good); background:rgba(13,148,136,.1); color:var(--good); font-weight:700;}
+.opt.wrong{ border-color:var(--danger); background:rgba(225,29,72,.08); color:var(--danger); font-weight:700;}
+.qexp{ font-size:.82rem; color:var(--muted); margin-top:6px; display:none; }
+.qexp.show{ display:block; }
+.quiz-score{
+  position:sticky; bottom:14px; margin-top:20px; background:#fff; border:1px solid var(--blue-light); border-radius:14px;
+  padding:14px 18px; text-align:center; font-weight:800; color:var(--blue-deep); box-shadow:var(--shadow-lg);
+}
+
+/* nav footer buttons */
+.page-nav{ display:flex; justify-content:space-between; gap:10px; margin-top:30px;}
+.page-nav button{
+  background:#fff; border:1px solid var(--line); color:var(--text); padding:10px 16px; border-radius:11px; font-size:.85rem;
+  display:flex; align-items:center; gap:6px; box-shadow:var(--shadow);
+}
+.page-nav button:hover{ border-color:var(--blue); color:var(--blue-deep);}
+.page-nav button:disabled{ opacity:.3; cursor:default; }
+
+/* ---------- Activity: system builder ---------- */
+.builder-types{ display:flex; gap:10px; margin-bottom:18px; flex-wrap:wrap;}
+.type-btn{
+  flex:1; min-width:150px; background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px;
+  text-align:center; color:var(--muted); box-shadow:var(--shadow);
+}
+.type-btn b{ display:block; color:var(--ink); font-size:.95rem; margin-bottom:2px;}
+.type-btn span{ font-size:.74rem;}
+.type-btn.active{ border-color:var(--blue); background:rgba(37,99,235,.06); color:var(--blue-deep);}
+.type-btn.active b{ color:var(--blue-deep);}
+
+.builder-wrap{ display:grid; grid-template-columns:1fr 1.3fr; gap:18px;}
+@media (max-width:820px){ .builder-wrap{ grid-template-columns:1fr; } }
+.pool{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; min-height:260px; box-shadow:var(--shadow);}
+.pool h4{ color:var(--muted); font-size:.8rem; margin-bottom:10px;}
+.piece{
+  display:inline-flex; align-items:center; gap:6px; background:var(--panel-2); border:1px solid var(--line);
+  border-radius:20px; padding:7px 14px; margin:4px; font-size:.82rem; color:var(--text);
+}
+.piece.selected{ border-color:var(--blue); box-shadow:0 0 0 3px rgba(37,99,235,.15); color:var(--blue-deep); background:#fff;}
+.diagram{
+  background:#fff;
+  border:1px solid var(--line); border-radius:14px; padding:16px; min-height:260px; box-shadow:var(--shadow);
+}
+.slot-row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+.slot{
+  min-width:120px; min-height:44px; border:2px dashed var(--line); border-radius:11px; padding:8px 12px;
+  display:flex; align-items:center; justify-content:center; text-align:center; font-size:.78rem; color:var(--muted-2);
+}
+.slot.filled{ border-style:solid; border-color:var(--blue-light); color:var(--ink); background:rgba(37,99,235,.05);}
+.slot.ok{ border-color:var(--good); background:rgba(13,148,136,.1); color:var(--good);}
+.slot.bad{ border-color:var(--danger); background:rgba(225,29,72,.08); color:var(--danger);}
+.arrow{ color:var(--muted-2); font-size:1.1rem;}
+.builder-actions{ display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+.result-banner{ margin-top:14px; padding:12px 16px; border-radius:11px; font-weight:700; font-size:.88rem; display:none;}
+.result-banner.show{ display:block; }
+.result-banner.win{ background:rgba(13,148,136,.1); border:1px solid var(--good); color:var(--good);}
+.result-banner.fail{ background:rgba(225,29,72,.06); border:1px solid var(--danger); color:var(--danger);}
+
+/* toolkit intro card */
+.hero{
+  background:linear-gradient(135deg, rgba(37,99,235,.08), rgba(14,165,233,.06));
+  border:1px solid var(--line); border-radius:20px; padding:30px; margin-bottom:22px; box-shadow:var(--shadow);
+}
+.hero .kicker{ font-family:'JetBrains Mono',monospace; color:var(--sky); font-size:.78rem; letter-spacing:1px; margin-bottom:8px;}
+.hero h1{ font-size:1.9rem; font-weight:900; margin-bottom:8px; color:var(--ink);}
+.hero p{ color:#33415e; line-height:1.9; font-size:.95rem; max-width:640px;}
+.hero-stats{ display:flex; gap:22px; margin-top:16px; flex-wrap:wrap;}
+.hero-stats div{ text-align:center;}
+.hero-stats b{ display:block; font-size:1.3rem; color:var(--blue-deep); font-family:'JetBrains Mono',monospace;}
+.hero-stats span{ font-size:.72rem; color:var(--muted);}
+
+.org-banner{
+  display:flex; flex-direction:column; gap:3px;
+  background:linear-gradient(135deg, rgba(11,26,58,.94), rgba(29,78,216,.9));
+  color:#fff; border-radius:14px; padding:14px 18px; margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.org-banner b{ font-size:1rem; }
+.org-banner span{ font-size:.78rem; color:#cfe0fb; }
+@media (max-width:640px){ .org-banner span{ font-size:.72rem; } }
+
+.unit-cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
+.unit-card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; cursor:pointer; transition:.15s; box-shadow:var(--shadow);}
+.unit-card:hover{ border-color:var(--blue); transform:translateY(-3px); box-shadow:var(--shadow-lg);}
+.unit-card .n{ font-family:'JetBrains Mono',monospace; color:var(--sky); font-size:.75rem; display:flex; align-items:center; gap:6px;}
+.unit-card h4{ margin:6px 0 4px; font-size:1rem; color:var(--ink);}
+.unit-card p{ color:var(--muted); font-size:.78rem; margin:0;}
+
+.icon-badge{
+  width:34px;height:34px;border-radius:10px; display:inline-flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,var(--blue),var(--sky)); color:#fff; margin-inline-end:6px;
+}
+.icon-badge svg{ width:18px; height:18px; }
+
+footer.app-footer{ text-align:center; color:var(--muted-2); font-size:.75rem; padding:20px; }
+
+/* ---------- splash / welcome screen ---------- */
+.splash-screen{
+  position:fixed; inset:0; z-index:200;
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+  background:
+    radial-gradient(1100px 600px at 88% -10%, rgba(37,99,235,.35), transparent 60%),
+    radial-gradient(900px 560px at 6% 110%, rgba(14,165,233,.30), transparent 60%),
+    linear-gradient(150deg, #0b1a3a 0%, #10275c 55%, #0b1a3a 100%);
+  animation:splashIn .5s ease;
+}
+.splash-screen.hide{ display:none; }
+@keyframes splashIn{ from{opacity:0;} to{opacity:1;} }
+.splash-card{
+  position:relative;
+  width:100%; max-width:620px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:24px;
+  padding:44px 38px;
+  text-align:center;
+  color:#fff;
+  backdrop-filter:blur(14px);
+  box-shadow:0 30px 70px rgba(0,0,0,.35);
+}
+.splash-sun{
+  width:64px;height:64px; margin:0 auto 18px; border-radius:18px;
+  display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg,var(--blue),var(--sky));
+  box-shadow:0 10px 26px rgba(37,99,235,.5);
+}
+.splash-sun svg{ width:32px; height:32px; color:#fff; }
+.splash-org{
+  font-family:'Tajawal',sans-serif; font-weight:900; font-size:1.5rem;
+  line-height:1.4; margin-bottom:6px; color:#fff;
+}
+.splash-course{
+  font-size:1.05rem; font-weight:700; color:#bfdbfe;
+  margin-bottom:22px;
+}
+.splash-meta{
+  display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
+  margin-bottom:26px;
+}
+.splash-meta span{
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16);
+  padding:7px 14px; border-radius:999px; font-size:.82rem; color:#e7edfb;
+}
+.splash-meta span svg{ width:15px; height:15px; color:var(--sky); }
+.splash-instructor{
+  font-size:.92rem; color:#dbe6fb; margin-bottom:28px;
+}
+.splash-instructor b{ color:#fff; }
+.splash-enter{
+  border:0; padding:13px 34px; border-radius:12px; font-size:.98rem; font-weight:800;
+  background:linear-gradient(135deg,var(--blue),var(--sky)); color:#fff;
+  box-shadow:0 12px 26px rgba(37,99,235,.4); transition:.15s;
+}
+.splash-enter:hover{ transform:translateY(-2px); box-shadow:0 16px 32px rgba(37,99,235,.5); }
+@media (max-width:640px){
+  .splash-card{ padding:32px 22px; }
+  .splash-org{ font-size:1.22rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="splash-screen" id="splashScreen">
+  <div class="splash-card">
+    <div class="splash-sun">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+    </div>
+    <div class="splash-org">الكلية الذكية الجامعية للتعليم الحديث</div>
+    <div class="splash-course">مساق: تصميم أنظمة الطاقة الشمسية</div>
+    <div class="splash-meta">
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>
+        العام 2026
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+        الخليل - الحرس
+      </span>
+    </div>
+    <div class="splash-instructor">إعداد وإشراف: <b>المهندس محمد جميل قباجة</b></div>
+    <button class="splash-enter" onclick="document.getElementById('splashScreen').classList.add('hide')">ابدأ الدليل التفاعلي ›</button>
+  </div>
+</div>
+
+<div class="topbar">
+  <div class="sun-mark">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+  </div>
+  <div class="brand">
+    <b>الخلايا الشمسية</b>
+    <span>دليل تفاعلي — قسم تكنولوجيا الطاقة البديلة</span>
+  </div>
+  <div class="top-progress">
+    <div class="cells" id="progressCells"></div>
+    <small id="progressText">0%</small>
+  </div>
+</div>
+
+<div class="shell">
+  <div class="sidebar">
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-mode="learn">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        الوحدات
+      </button>
+      <button class="mode-btn" data-mode="activity">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.61a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.03.968a2.5 2.5 0 1 1-3.237-3.237c.464-.19.894-.537.967-1.03a1.026 1.026 0 0 0-.289-.877l-1.568-1.568A2.402 2.402 0 0 1 1.998 12c0-.617.236-1.234.706-1.704L4.23 8.77c.24-.24.581-.353.917-.303.515.077.877.528 1.073 1.01a2.5 2.5 0 1 0 3.259-3.259c-.482-.196-.933-.558-1.01-1.073-.05-.336.062-.676.303-.917l1.525-1.525A2.402 2.402 0 0 1 12 2c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.505 1.03-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.19-.895.536-.968 1.029z"></path></svg>
+        نشاط التركيب
+      </button>
+      <button class="mode-btn" data-mode="home">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"></path><path d="M5 9v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9"></path></svg>
+        الرئيسية
+      </button>
+    </div>
+    <div id="unitList"></div>
+  </div>
+
+  <div class="main" id="main"></div>
+</div>
+
+<footer class="app-footer">الكلية الذكية الجامعية للتعليم الحديث — مساق تصميم أنظمة الطاقة الشمسية — الخليل - الحرس — 2026 — إعداد وإشراف: م. محمد جميل قباجة</footer>
+
+<script>
+/* =========================================================
+   DATA
+========================================================= */
+const UNITS = [
+{
+  id:'u1', title:'مقدمة في الكهرباء', icon:'⚡',
+  desc:'المفاهيم الأساسية التي يقوم عليها أي نظام كهربائي: الجهد، التيار، المقاومة، الدارات، الشبكات، والقدرة.',
+  topics:[
+    {t:'مفاهيم أساسية في الطاقة الكهربائية', body:`
+      <div class="card"><h3>التعريفات الأساسية</h3>
+      <ul>
+        <li><b>فرق الجهد الكهربائي (V):</b> القوة التي تدفع الإلكترونات للسريان عبر الموصل عند توليدها بين طرفي الموصل، وتقاس بالفولت.</li>
+        <li><b>التيار الكهربائي (I):</b> سيل من الإلكترونات عبر موصل ناتج عن توليد جهد بين طرفيه، ويقاس بالأمبير.</li>
+        <li><b>المقاومة (R):</b> الممانعة التي تُعيق مرور التيار عبر الموصل، وتقاس بالأوم (Ω).</li>
+        <li><b>الأمبير:</b> هو تدفّق 1 كولوم من الشحنة في زمن مقداره 1 ثانية عبر الموصل.</li>
+      </ul>
+      <div class="formula">δ = 1 / ρ &nbsp; (δ = سيجما = الموصلية النوعية) &nbsp;&nbsp; R = ρ·L / A</div>
+      <p>حيث ρ هي المقاومة النوعية للمادة (Ω·م)، L طول الموصل، A مساحة مقطعه.</p>
+      <div class="formula">قانون أوم: R = V / I</div>
+      <p>يدرس قانون أوم العلاقة بين الجهد والتيار والمقاومة: كلما زاد الجهد على مقاومة ثابتة زاد التيار المار فيها، وكلما زادت المقاومة قلّ التيار عند نفس الجهد.</p>
+      </div>
+
+      <div class="calc" data-calc="ohm">
+        <div class="calc-title">حاسبة قانون أوم</div>
+        <p style="color:var(--muted);font-size:.8rem;margin:0 0 8px">أدخل أي قيمتين من الثلاث (اترك الحقل الثالث فارغًا) لحساب القيمة الناقصة.</p>
+        <div class="calc-row">
+          <div class="field"><label>الجهد V (فولت)</label><input type="number" step="any" data-k="V"></div>
+          <div class="field"><label>التيار I (أمبير)</label><input type="number" step="any" data-k="I"></div>
+          <div class="field"><label>المقاومة R (أوم)</label><input type="number" step="any" data-k="R"></div>
+        </div>
+        <button class="calc-btn" onclick="calcOhm(this)">احسب</button>
+        <div class="calc-out empty">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'المواد: موصلات، شبه موصلات، عوازل', body:`
+      <div class="card"><h3>تصنيف المواد كهربائيًا</h3>
+      <ul>
+        <li><b>مواد موصلة:</b> مثل النحاس، الألومنيوم، الفضة، الذهب، الفولاذ، ماء البحر. يُستخدم النحاس في التمديدات الداخلية، بينما يُستخدم الألومنيوم في التمديدات الخارجية (التوزيع) لأنه أخف وزنًا مما يجعله أرخص ثمنًا.</li>
+        <li><b>مواد شبه موصلة:</b> مثل السيليكون (Si) والجرمانيوم (Ge)، وتُستخدم في تصنيع الدوائر الإلكترونية والخلايا الشمسية.</li>
+        <li><b>مواد عازلة:</b> مثل الخشب، البلاستيك، الصوف، الزجاج، الورق، المطاط — تمنع سريان التيار الكهربائي وتُستخدم للحماية والعزل.</li>
+      </ul>
+      </div>
+    `},
+    {t:'مكونات الدارة الكهربائية', body:`
+      <div class="card"><h3>العناصر الأساسية لأي دارة</h3>
+      <ul>
+        <li><b>مصدر طاقة:</b> مخزّن (بطارية) أو مولّد (لوح شمسي، مولد كهربائي).</li>
+        <li><b>وسط ناقل:</b> أسلاك التوصيل التي تربط عناصر الدارة.</li>
+        <li><b>أحمال:</b> عناصر تستهلك الطاقة وتمثّل مقاومة للدارة (مصابيح، محركات...).</li>
+        <li><b>مفاتيح ودوائر حماية:</b> لوحات تحكم وحماية (قواطع، فيوزات، مفاتيح تشغيل/إطفاء).</li>
+      </ul>
+      </div>
+    `},
+    {t:'أنواع الدارة الكهربية', body:`
+      <div class="card"><h3>الحالات الثلاث للدارة</h3>
+      <ul>
+        <li><b>الدارة المفتوحة:</b> لا تسمح بمرور التيار إلى الأحمال (انقطاع في المسار — مثل مفتاح مفتوح).</li>
+        <li><b>الدارة المغلقة:</b> تسمح بمرور التيار إلى الأحمال بقدر احتياج الحمل من التيار — وهي الوضع الطبيعي للتشغيل.</li>
+        <li><b>دارة القصر (Short Circuit):</b> تسمح بمرور قيمة عالية جدًا من التيار نتيجة حدوث تماس مباشر بين طرفي المصدر دون وجود حمل يحد التيار.</li>
+      </ul>
+      <div class="note">تيار القصر هو الناتج عن تماس بين طرفي المصدر بسبب حدوث خلل أو عطل في الأحمال، وهو ما تُصمَّم القواطع والفيوزات لحماية الدارة منه.</div>
+      </div>
+    `},
+    {t:'أنواع الشبكات من حيث الجهد والأطوار', body:`
+      <div class="card"><h3>من حيث مستوى الجهد</h3>
+      <ul>
+        <li><b>شبكة الجهد المنخفض:</b> شبكة توزيع خطوط تغذية التيار إلى المباني السكنية.</li>
+        <li><b>شبكة الجهد المتوسط:</b> شبكة تربط بين شبكة الجهد المرتفع خارج محطات التوليد وشبكة الجهد المنخفض.</li>
+        <li><b>شبكة الجهد المرتفع:</b> شبكة داخل محطات التوليد.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>من حيث عدد الأطوار</h3>
+      <ul>
+        <li><b>فاز واحد Single Phase:</b> يتكوّن من (فاز – نول – أرضي).</li>
+        <li><b>ثلاثي الأطوار (3 فاز) Three Phase:</b> فرق الجهد بين الفاز والفاز 380 إلى 400V، وفرق الجهد بين الفاز والنول 220 إلى 230V.</li>
+      </ul>
+      </div>
+    `},
+    {t:'القدرة الكهربائية والطاقة والتكلفة', body:`
+      <div class="card"><h3>العلاقات الأساسية</h3>
+      <div class="formula">P(W) = I × V &nbsp;&nbsp;&nbsp; E = P × T &nbsp;&nbsp;&nbsp; التكلفة = E(kW·h) × السعر</div>
+      <p>القدرة المكتوبة على الجهاز هي القدرة المستهلكة في الساعة الواحدة (مثال: 200W في الساعة).</p>
+      <div class="formula">P.F = القدرة المستهلكة / القدرة الحقيقية = Pout / Pin = cos θ</div>
+      <p>في الأنظمة ثلاثية الطور: <span class="mono">P = √3 · V · I · P.F</span>. عمليًا يتراوح معامل القدرة (P.F) بين 0.75 و0.95.</p>
+      </div>
+
+      <div class="calc" data-calc="power">
+        <div class="calc-title">حاسبة القدرة والطاقة والتكلفة</div>
+        <div class="calc-row">
+          <div class="field"><label>الجهد V (فولت)</label><input type="number" step="any" id="pw_v" value="220"></div>
+          <div class="field"><label>التيار I (أمبير)</label><input type="number" step="any" id="pw_i" value="1"></div>
+          <div class="field"><label>عدد ساعات التشغيل يوميًا</label><input type="number" step="any" id="pw_h" value="10"></div>
+          <div class="field"><label>عدد أيام التشغيل شهريًا</label><input type="number" step="any" id="pw_d" value="20"></div>
+          <div class="field"><label>سعر الكيلوواط/ساعة</label><input type="number" step="any" id="pw_price" value="0.5"></div>
+        </div>
+        <button class="calc-btn" onclick="calcPower()">احسب</button>
+        <div class="calc-out empty" id="pw_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'حساب مقطع الكابل المناسب', body:`
+      <div class="card"><h3>لماذا نحسب مقطع الكابل؟</h3>
+      <p>كل كابل له مقاومة داخلية تسبب فقدًا في الجهد (Voltage Drop) كلما زاد طوله أو زاد التيار المار فيه أو قلّ مقطعه. نختار مقطع الكابل بحيث لا تتجاوز نسبة الفقد قيمة مقبولة.</p>
+      <div class="formula">في أحمال DC: A = 2·L·I·ρ / (V·e%)</div>
+      <div class="formula">في أحمال AC أحادية الطور: A = 2·L·I·ρ·P.F / (V·e%)</div>
+      <p>حيث e% هي نسبة الفقد المسموح بها في الكابل (من 1 إلى 5): <b>1 إلى 3 ممتاز</b>، <b>3 إلى 5 مقبول</b>، <b>أكبر من 5 مرفوض</b>. وتؤخذ مقاومة النحاس النوعية ρ ≈ 0.017×10⁻⁶ Ω·م.</p>
+      </div>
+
+      <div class="calc" data-calc="cable">
+        <div class="calc-title">حاسبة مقطع الكابل</div>
+        <div class="calc-row">
+          <div class="field"><label>نوع التيار</label>
+            <select id="cb_type"><option value="dc">DC</option><option value="ac">AC أحادي الطور</option></select>
+          </div>
+          <div class="field"><label>طول الكابل L (متر)</label><input type="number" step="any" id="cb_L" value="20"></div>
+          <div class="field"><label>التيار I (أمبير)</label><input type="number" step="any" id="cb_I" value="9"></div>
+          <div class="field"><label>الجهد V (فولت)</label><input type="number" step="any" id="cb_V" value="72"></div>
+          <div class="field"><label>نسبة الفقد المسموحة %</label><input type="number" step="any" id="cb_e" value="2"></div>
+          <div class="field" id="cb_pf_wrap" style="display:none"><label>معامل القدرة P.F</label><input type="number" step="any" id="cb_pf" value="0.8"></div>
+        </div>
+        <button class="calc-btn" onclick="calcCable()">احسب المقطع</button>
+        <div class="calc-out empty" id="cb_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'التوصيل على التوازي والتوالي', body:`
+      <div class="grid2">
+        <div class="card"><h3>التوصيل على التوازي</h3>
+        <ul>
+          <li>يثبت الجهد: V<sub>s</sub> = V₁ = V₂</li>
+          <li>يتجزأ التيار: I<sub>t</sub> = I₁ + I₂</li>
+          <li>في جميع الحالات: P<sub>s</sub> = P₁ + P₂</li>
+        </ul>
+        <div class="formula">R<sub>t</sub> = R1·R2 / (R1+R2) &nbsp;|&nbsp; 1/R<sub>t</sub> = 1/R1 + 1/R2</div>
+        </div>
+        <div class="card"><h3>التوصيل على التوالي</h3>
+        <ul>
+          <li>يتجزأ الجهد: V<sub>s</sub> = V₁ + V₂</li>
+          <li>يثبت التيار: I<sub>t</sub> = I₁ = I₂</li>
+          <li>في جميع الحالات: P<sub>s</sub> = P₁ + P₂</li>
+        </ul>
+        <div class="formula">R<sub>t</sub> = R1 + R2</div>
+        </div>
+      </div>
+      <div class="calc" data-calc="rt">
+        <div class="calc-title">حاسبة المقاومة المكافئة</div>
+        <div class="calc-row">
+          <div class="field"><label>نمط التوصيل</label>
+            <select id="rt_mode"><option value="series">توالي</option><option value="parallel">توازي</option></select>
+          </div>
+          <div class="field"><label>R1 (أوم)</label><input type="number" step="any" id="rt_r1" value="380"></div>
+          <div class="field"><label>R2 (أوم)</label><input type="number" step="any" id="rt_r2" value="450"></div>
+        </div>
+        <button class="calc-btn" onclick="calcRt()">احسب</button>
+        <div class="calc-out empty" id="rt_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+  ],
+  quiz:[
+    {q:'ما الوحدة التي تقاس بها المقاومة الكهربائية؟', opts:['فولت','أمبير','أوم','واط'], correct:2, exp:'المقاومة تقاس بالأوم (Ω)، والجهد بالفولت، والتيار بالأمبير، والقدرة بالواط.'},
+    {q:'أي مادة تُستخدم عادة في التمديدات الخارجية (التوزيع) لأنها أخف وأرخص؟', opts:['النحاس','الألومنيوم','الفضة','الذهب'], correct:1, exp:'يُستخدم الألومنيوم في التمديدات الخارجية لأنه أخف وزنًا من النحاس، ما يجعله أرخص.'},
+    {q:'في دارة القصر، ما الذي يسبب ارتفاع التيار بشدة؟', opts:['زيادة المقاومة','تماس مباشر بين طرفي المصدر دون حمل','فتح المفتاح','إضافة حمل جديد'], correct:1, exp:'دارة القصر تنتج عن تماس بين طرفي المصدر عبر موصل بدون حمل يحدّ من التيار.'},
+    {q:'ما نسبة الفقد في الكابل التي تُعتبر «ممتازة» عند حساب مقطع الكابل؟', opts:['من 1 إلى 3%','من 3 إلى 5%','أكبر من 5%','لا يوجد حد'], correct:0, exp:'نسبة الفقد من 1 إلى 3% تُعتبر ممتازة، ومن 3 إلى 5% مقبولة، وأكبر من 5% مرفوضة.'},
+    {q:'في التوصيل على التوالي، أي المقادير يبقى ثابتًا؟', opts:['الجهد','التيار','المقاومة الكلية','القدرة فقط'], correct:1, exp:'في التوصيل على التوالي يثبت التيار (I₁ = I₂) بينما يتجزأ الجهد بين العناصر.'},
+  ]
+},
+{
+  id:'u2', title:'النظام الشمسي', icon:'☀️',
+  desc:'لماذا نلجأ للطاقة الشمسية؟ وما هي أنواع الأنظمة الشمسية الثلاثة وخصائص كل نوع؟',
+  topics:[
+    {t:'أسباب اللجوء إلى مصادر الطاقة المتجددة', body:`
+      <div class="card"><h3>الدوافع الرئيسية</h3>
+      <ul>
+        <li>طاقة نظيفة ومجانية ولا تُغني (لا تنفد).</li>
+        <li>تزايد أسعار الوقود التقليدي باستمرار.</li>
+        <li>تزايد الانبعاثات الغازية الناتجة عن حرق الوقود.</li>
+        <li>تأثير هذه الانبعاثات على البيئة والمناخ العالمي.</li>
+        <li>الطاقة الشمسية هي البديل الأمثل للطاقة التقليدية في الشرق الأوسط بسبب الارتفاع النسبي للإشعاع الشمسي في هذه المنطقة.</li>
+      </ul>
+      <div class="note">يمكن لنظام الطاقة الشمسية في فلسطين إنتاج طاقة تُقارب ثلاثة أضعاف الإنتاج مقارنة بشمال أوروبا. ويتراوح معدل امتصاص الشمس الكلي في بلاد الشام وفلسطين بين 4 و8 كيلوواط·ساعة/م² يوميًا، بمعدل سطوع شمسي يتراوح من 5 إلى 6 ساعات يوميًا (≈5.5 ساعة).</div>
+      </div>
+      <div class="card"><h3>تعريفات مهمة</h3>
+      <ul>
+        <li><b>الطاقة الشمسية:</b> الطاقة الكهربائية المتولدة عن طريق استخدام الإشعاع الضوئي.</li>
+        <li><b>الإشعاع الشمسي:</b> مقدار طاقة الشمس الواقعة على وحدة المساحة (W/m² أو kW/m²).</li>
+        <li><b>الامتصاص الشمسي:</b> كمية الإشعاع الواقعة على وحدة مساحة ثابتة خلال فترة معينة (kW·h/m²/يوم).</li>
+      </ul>
+      <p style="color:var(--muted);font-size:.82rem">من أكثر الدول استخدامًا للطاقة الشمسية في العالم: الصين، والولايات المتحدة الأمريكية، وألمانيا.</p>
+      </div>
+    `},
+    {t:'تطبيقات الطاقة الشمسية', body:`
+      <div class="grid2">
+        <div class="card"><h3>1. محطات الطاقة الشمسية الحرارية (تركيز)</h3>
+        <p>يتم تجميع وتركيز إشعاعات الشمس في نقطة واحدة للوصول إلى درجات حرارة عالية تعمل على تحويل الماء إلى بخار، يُستخدم لتحريك توربينات تحوّل الطاقة الميكانيكية إلى طاقة كهربائية.</p>
+        </div>
+        <div class="card"><h3>2. الأنظمة الشمسية الكهروضوئية (امتصاص)</h3>
+        <p>محطات تعتمد على توليد الطاقة الشمسية باستخدام الألواح الشمسية التي تحوّل الإشعاع الشمسي إلى تيار كهربائي. يمكن تخزين الطاقة في بطاريات لاستخدامها أثناء انخفاض الإشعاع بسبب غيابها أو حجب الغيوم لها. يتم تنظيم الطاقة المتولدة من الألواح باستخدام منظم شحن يمكّنه تشغيل أحمال DC خفيفة وشحن البطاريات.</p>
+        </div>
+      </div>
+    `},
+    {t:'أنواع أنظمة الطاقة الشمسية', body:`
+      <div class="card"><h3>1. النظام المنفصل عن الشبكة (Off-Grid)</h3>
+      <ul>
+        <li>غير متصل بشبكة الكهرباء العمومية، ويحتاج إلى بطاريات لتخزين الطاقة.</li>
+        <li>يُستخدم هذا النوع لحل مشكلة انقطاع التيار الكهربائي.</li>
+        <li>النظام يعتمد بشكل كامل على الطاقة الناتجة من الألواح دون الحاجة لاستخدام كهرباء شبكة التوزيع سواء في تشغيل الأحمال أو شحن البطاريات، ولا يقوم بإرجاع الفائض إلى شبكة التوزيع.</li>
+        <li><b>أماكن الاستخدام:</b> المناطق النائية، أعمدة الإنارة، مناطق النكبات، الأقمار الصناعية، أبراج الاتصالات، كاميرات المراقبة.</li>
+        <li><b>المكونات:</b> ألواح شمسية، منظم شحن، بطاريات، انفيرتر، كوابل، لوحة أحمال.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>2. النظام المتصل بالشبكة (On-Grid)</h3>
+      <ul>
+        <li>يعتمد بشكل كامل على وجود شبكة التوزيع دون انقطاع تامًا (لا توجد بطاريات).</li>
+        <li>يقوم بتعويض النقص في الأحمال من شبكة التوزيع عند عدم كفاية إنتاج الألواح.</li>
+        <li>يقوم بضخ الفائض من طاقة الألواح إلى الشبكة.</li>
+        <li><b>أماكن الاستخدام:</b> في الأماكن والدول المتقدمة ذات الشبكة المستقرة.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>3. النظام الهجين (Hybrid)</h3>
+      <ul>
+        <li>نظام يجمع بين On-Grid وOff-Grid، ووجود البطاريات شرط أساسي فيه.</li>
+        <li>يُستخدم انفيرتر خاص يمكنه أن يستقبل أو يرسل الطاقة من وإلى شبكة التوزيع.</li>
+      </ul>
+      <p>توجد ثلاث حالات تشغيل داخل النظام الهجين:</p>
+      <ul>
+        <li><b>Off grid:</b> لا يمكن إرسال أو استقبال طاقة من وإلى شبكة التوزيع (لا يوجد خط شبكة).</li>
+        <li><b>Hybrid Off grid:</b> يوجد خط شبكة توزيع لكن الطاقة تُستخدم فقط لشحن البطارية أو للأحمال (اتجاه واحد).</li>
+        <li><b>Hybrid On grid:</b> يوجد خط شبكة توزيع يعمل بكلا الاتجاهين (إرسال واستقبال طاقة، وإرجاع الفائض إلى الشبكة).</li>
+      </ul>
+      <div class="note">يمكن برمجة الانفيرتر الشمسي الذكي (Smart Solar Inverter) لاستخدام جميع حالات النظام الهجين.</div>
+      </div>
+    `},
+    {t:'مميزات وعيوب النظام الشمسي', body:`
+      <div class="grid2">
+        <div class="card"><h3>المميزات</h3>
+        <ul>
+          <li>يعمل بصمت.</li>
+          <li>طاقة نظيفة لا تلوّث البيئة.</li>
+          <li>طاقة رائعة تعتمد على ضوء الشمس.</li>
+          <li>أكثر فعالية في المناطق القريبة من خط الاستواء.</li>
+          <li>لا يحتاج لصيانة كبيرة.</li>
+          <li>العمر الافتراضي للألواح طويل (25 سنة).</li>
+          <li>يزيد من ثقافة توفير الطاقة الكهربائية.</li>
+          <li>اقتصادي على المدى الطويل.</li>
+        </ul>
+        </div>
+        <div class="card"><h3>العيوب</h3>
+        <ul>
+          <li>يعتمد على ضوء الشمس الذي يغيب وقت الغروب.</li>
+          <li>تكلفة تأسيسية مرتفعة.</li>
+          <li>يحتاج إلى مساحة سطحية كبيرة.</li>
+          <li>يُعوَّض النقص في الطاقة بواسطة البطاريات ذات العمر الافتراضي القصير مقارنة بالتكلفة المرتفعة.</li>
+          <li>الألواح تحتاج إلى تنظيف دوري من الغبار والأوساخ.</li>
+        </ul>
+        </div>
+      </div>
+    `},
+  ],
+  quiz:[
+    {q:'ما هو النظام الذي لا توجد فيه بطاريات إطلاقًا؟', opts:['Off-Grid','On-Grid','Hybrid Off grid','Hybrid On grid'], correct:1, exp:'النظام المتصل بالشبكة On-Grid لا يحتوي بطاريات، ويعتمد كليًا على استقرار شبكة التوزيع.'},
+    {q:'أي حالة من حالات النظام الهجين تسمح بإرسال واستقبال الطاقة من وإلى الشبكة معًا؟', opts:['Off grid','Hybrid Off grid','Hybrid On grid','لا توجد حالة كهذه'], correct:2, exp:'حالة Hybrid On grid تعمل بكلا الاتجاهين: استقبال الطاقة من الشبكة أو إرجاع الفائض إليها.'},
+    {q:'معدل سطوع الشمس اليومي التقريبي في فلسطين هو:', opts:['1 إلى 2 ساعة','5 إلى 6 ساعات','10 إلى 12 ساعة','24 ساعة'], correct:1, exp:'يتراوح معدل السطوع الشمسي اليومي في فلسطين بين 5 و6 ساعات، أي 5.5 ساعة تقريبًا.'},
+    {q:'ما أحد أبرز عيوب النظام الشمسي؟', opts:['يعمل بصمت','لا يلوث البيئة','تكلفة تأسيسية مرتفعة','فعّال قرب خط الاستواء'], correct:2, exp:'التكلفة التأسيسية المرتفعة من أبرز عيوب النظام الشمسي، رغم اقتصاديته على المدى الطويل.'},
+  ]
+},
+{
+  id:'u3', title:'المصفوفة الشمسية', icon:'🔆',
+  desc:'من الخلية الكهروضوئية إلى اللوح الكامل: التركيب، المواصفات، أنواع الألواح، هياكل التثبيت، وطرق توصيل المصفوفة.',
+  topics:[
+    {t:'الخلايا الكهروضوئية PV Solar Cells', body:`
+      <div class="card"><h3>ما هي الخلية الكهروضوئية؟</h3>
+      <p>خلايا مصنوعة من مواد شبه موصلة (غالبًا السيليكون)، وهي المسؤولة عن تحويل الضوء مباشرة إلى تيار كهربائي مستمر في النظام الشمسي.</p>
+      <ul>
+        <li><b>Fingers:</b> أسلاك توصيل صغيرة جدًا تكون داخل الخلية نفسها لجمع التيار من سطحها.</li>
+        <li><b>Tap wire:</b> نحاس مطلي أو معدن مطلي بالفضة يقوم بالتوصيل بين الخلايا.</li>
+        <li><b>Bus connection (حر التجميع):</b> عبارة عن نحاس وقلفن يربط بين كل string مع الآخر.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>تركيب الخلية الضوئية</h3>
+      <p>تتكون الخلية من شريحتين من أشباه الموصلات:</p>
+      <ul>
+        <li><b>طبقة سالبة (n-type):</b> رقيقة جدًا من مادة السيليكون المطعّم بالفسفور، تحتوي على إلكترونات سالبة.</li>
+        <li><b>طبقة موجبة (p-type):</b> سميكة نسبيًا من مادة السيليكون المطعّم بالبورون، تحتوي على فجوات موجبة الشحنة.</li>
+      </ul>
+      <div class="note">عند تعريض الخلية لأشعة الشمس تتحرر الإلكترونات وتنتقل إلى الفجوات، وبالتالي يتكوّن التيار — وكلما زادت شدة الإشعاع زاد التيار الكهربائي الناتج.</div>
+      </div>
+    `},
+    {t:'ظاهرة التأثير الكهروضوئي Photovoltaic Effect', body:`
+      <div class="card"><h3>الفكرة الفيزيائية</h3>
+      <p>تتكوّن الإشعاعات الشمسية من عدد هائل من الفوتونات التي تحمل كمية محددة من الطاقة، ويمكن تحويلها لشكل آخر من الطاقة (كهربائية) عبر امتصاص الفوتونات بواسطة السيليكون. على سطح الخلية تصطدم هذه الفوتونات بالإلكترونات الحرة في المدار الأخير لذرة السيليكون، فتُولّد حركة الإلكترونات فرق جهد كهربائي وبالتالي مرور تيار كهربائي.</p>
+      <p>الخلايا الشمسية مصمَّمة بطريقة تسمح للإلكترونات بالحركة في اتجاه واحد فقط. يتكون اللوح الشمسي من مجموعة خلايا موصولة على التوالي، وكل مجموعة تُسمى <b>String</b>.</p>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>مصطلحات مرتبطة</h3>
+        <ul>
+          <li><b>String:</b> عبارة عن مجموعة من الخلايا الموصولة على التوالي.</li>
+          <li><b>Blocking diode:</b> ديود يوضع على الأطراف الرئيسية للوح الشمسي لمنع رجوع التيار الكهربائي من البطارية إلى اللوح (يمكن حدوث هذه الحالة ليلًا).</li>
+          <li><b>By-pass diode:</b> في الوضع الطبيعي مقاومة الديود أعلى من مقاومة الخلايا فيسلك التيار طريقه في مسار الخلايا، لكن عند حدوث ظل أو خلل تصبح مقاومة الديود أقل من مقاومة الخلايا فينشئ مسارًا بديلًا لمرور التيار.</li>
+        </ul>
+        <p style="font-size:.82rem;color:var(--muted)">يقلّل By-pass diode من نسبة الفاقد في إنتاجية الألواح، وكلما زاد عدد الديودات كان أفضل في الإنتاج. توجد الديودات داخل الـ Junction box للوح الشمسي.</p>
+        </div>
+        <div class="card"><h3>معادلات اللوح</h3>
+        <div class="formula">قدرة اللوح = مجموع قدرة الخلايا</div>
+        <div class="formula">جهد اللوح = n × V<sub>cell</sub></div>
+        <p>حيث V<sub>cell</sub> فرق جهد الخلية الواحدة (≈0.5V حسب شدة الإشعاع)، وn عدد الخلايا الموصولة على التوالي.</p>
+        <div class="formula">I<sub>cell</sub> = I<sub>اللوح</sub></div>
+        <p>غالبًا يتم توصيل الخلايا المكوّنة للوح الشمسي على التوالي.</p>
+        </div>
+      </div>
+    `},
+    {t:'مكونات اللوح الشمسي', body:`
+      <div class="card"><h3>الطبقات المكوّنة للوح</h3>
+      <ul>
+        <li><b>خلايا كهروضوئية:</b> جوهر عملية التحويل الضوئي.</li>
+        <li><b>Blocking diode / By-pass diode:</b> حماية من رجوع التيار وتقليل الفاقد عند التظليل.</li>
+        <li><b>الغطاء الأمامي (Tempered Glass):</b> زجاج مقوى بالحرارة، يتحمّل قوة تصل إلى 6 أضعاف قوة الزجاج العادي، يحمي الخلايا من الخدش والصدمات الخارجية وتأثير الرياح والثلج والبرد. سماكته 3.2 ملم، سطحه خشن لتقليل انعكاس أشعة الشمس، ويُطلى بمادة مضادة للانعكاس لضمان وصول أكبر كمية من الضوء إلى الخلايا. عند كسره يتحطم لقطع صغيرة جدًا بدلًا من قطع زجاج حادة.</li>
+        <li><b>الغطاء الخلفي (Back Sheet):</b> غطاء بلاستيكي لحماية الخلايا من الظروف المختلفة، وهو عبارة عن شريحة من مادة البولي فينيل كلوريد (وبعض الألواح تُغطى بالزجاج نفسه من الخلف).</li>
+        <li><b>التغليف (Encapsulation):</b> يُستخدم نوع من الغراء مثل إيثينيل فينيل أستيت (EVA) للحام الغطاء الأمامي والخلفي.</li>
+        <li><b>الإطار (Frame – ألمنيوم):</b> يُستخدم للحماية من الكسر أو الخدش أو الصدمات الخارجية، ولأغراض التثبيت على هيكل الألواح، ويُصنع من مادة Anodized Aluminum.</li>
+        <li><b>الكوابل (Cables):</b> أسلاك تيار DC تتحمل جهد 1000V، غالبًا مساحة المقطع 4 ملم² أو AWG12 (American Wire Gage — مقياس الأسلاك الأمريكي).</li>
+        <li><b>Junction box:</b> صندوق التوصيل ويحتوي الديودات.</li>
+        <li><b>Mc4:</b> موصلات تُستخدم للربط بين الألواح ببعضها.</li>
+      </ul>
+      </div>
+    `},
+    {t:'أنواع الألواح الشمسية: Mono مقابل Poly', body:`
+      <div class="card"><h3>ملاحظات عامة</h3>
+      <ul>
+        <li>كفاءة الألواح الشمسية تعتمد على مدى نقاء مادة السيليكون.</li>
+        <li>كفاءة الألواح ليست مهمة في الأنظمة الصغيرة التي لا تحتاج إلى مساحة كبيرة.</li>
+        <li>كلما كان السيليكون أكثر نقاءً كانت الكفاءة أكثر، لكن تنقية السيليكون تحتاج وقتًا وتكلفة أكبر.</li>
+      </ul>
+      </div>
+      <table class="spec">
+        <tr><th></th><th>أحادي البلورة Mono</th><th>متعدد البلورة Poly</th></tr>
+        <tr><td>نقاء السيليكون</td><td>مرتفعة</td><td>منخفضة</td></tr>
+        <tr><td>كفاءة الخلية</td><td>أعلى بشكل طفيف 22.16%</td><td>أقل 21.15%</td></tr>
+        <tr><td>اللون</td><td>كحلي غامق أو أسود</td><td>أزرق</td></tr>
+        <tr><td>الشكل</td><td>منتظم ومتناقص الحواف</td><td>عشوائي</td></tr>
+        <tr><td>الثمن</td><td>مرتفع</td><td>منخفض</td></tr>
+      </table>
+      <div class="card"><h3>1. Mono-crystalline (أحادية البلورة)</h3>
+      <p>تُصنَّع الخلايا من مادة السيليكون أحادي البلورة، ولونها كحلي غامق أو أسود وشكلها منتظم (مؤشرات لدرجة نقاء أعلى للسيليكون). يتم تصنيعها من سبائك سيليكون اسطوانية الشكل، ثم تُشكَّل منها شرائح مربعة، وهذا ما يعطيها الشكل المنتظم. هي أقدم وأعلى كفاءة بين جميع الخلايا حيث تجاوزت كفاءتها 22% حاليًا.</p>
+      </div>
+      <div class="card"><h3>2. Poly-crystalline (متعددة البلورة)</h3>
+      <p>تُصنَّع من مادة السيليكون متعددة البلورة (السيليكون الخام)، لونها أزرق وشكلها عشوائي (مؤشرات لدرجة نقاء أقل للسيليكون). يتم تصنيعها عن طريق صب السيليكون الخام في قالب مربع، ثم تبريده وتقطيعه إلى شرائح. كفاءتها أقل من Mono.</p>
+      </div>
+    `},
+    {t:'المواصفات الفنية الكهربائية للوح الشمسي', body:`
+      <div class="card"><h3>القدرة والجهد والتيار</h3>
+      <ul>
+        <li><b>P max — قدرة اللوح:</b> كمية الطاقة التي ينتجها اللوح عند أعلى جهد تشغيل V<sub>mp</sub> وأعلى تيار تشغيل I<sub>mp</sub>.</li>
+        <li><b>V oc — جهد الدارة المفتوحة:</b> أعلى جهد للوح الشمسي بدون أحمال وعند تعرضه للأشعة الشمس؛ هذه القيمة تحدد عدد الألواح التي يمكن توصيلها على التوالي والتي تتناسب مع منظم الشحن.</li>
+        <li><b>I sc — تيار دارة القصر:</b> أعلى تيار للوح الشمسي بدون أحمال وعند تعرضه لأشعة الشمس، عند حدوث قصر في التيار الكهربائي؛ هذه القيمة تحدد عدد الألواح التي يمكن توصيلها على التوازي والتي تتناسب مع منظم الجهد.</li>
+        <li><b>V mp — جهد التشغيل:</b> أعلى قيمة جهد يمكن الحصول عليها عند وجود أحمال، وتختلف حسب شدة الإضاءة ودرجة الحرارة.</li>
+        <li><b>I mp — تيار التشغيل:</b> أعلى قيمة تيار يمكن الحصول عليه عند وجود أحمال، وتختلف حسب شدة الإضاءة ودرجة الحرارة.</li>
+        <li><b>V n — الجهد الاسمي (Normal Voltage):</b> ليس قيمة حقيقية بل تصنيف يخبرنا عن نوع المكونات في النظام الشمسي التي يمكن توصيلها مع هذا اللوح (بطارية 12V وانفيرتر 24V مثلًا).</li>
+      </ul>
+      <div class="formula">P max = V mp × I mp</div>
+      </div>
+      <div class="note">عناصر الحماية من فيوز أو قواطع تحمي فقط من ارتفاع التيار وليس من ارتفاع الجهد. أسلاك DC تتحمل فولت حتى 1000V.</div>
+
+      <div class="calc" data-calc="pv">
+        <div class="calc-title">حاسبة قدرة اللوح Pmax</div>
+        <div class="calc-row">
+          <div class="field"><label>Vmp (فولت)</label><input type="number" step="any" id="pv_vmp" value="35"></div>
+          <div class="field"><label>Imp (أمبير)</label><input type="number" step="any" id="pv_imp" value="8.57"></div>
+        </div>
+        <button class="calc-btn" onclick="calcPV()">احسب Pmax</button>
+        <div class="calc-out empty" id="pv_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'النظامين العالميين STC و NOTC', body:`
+      <div class="grid2">
+        <div class="card"><h3>STC — مقياس الاختبار المعياري</h3>
+        <p>Standard Test Conditions: تُقاس جميع القيم P، Imp، Isc، Vmp، Voc عند درجة حرارة 25°م وإشعاع 1000W/m² (لكل 1م² في الساعة).</p>
+        </div>
+        <div class="card"><h3>NOTC — أقل حرارة عمل للخلية</h3>
+        <p>Nominal Operating Cell Temperature: تُقاس نفس القيم عند درجة حرارة 20°م وإشعاع 800W/m² (لكل 1م² في الساعة).</p>
+        </div>
+      </div>
+      <div class="note">قيم NOTC هي الأقرب للقيم العملية وهي التي تُستخدم في التصميم، بينما يتم التصميم على أسوأ حال لكن تُجرى الحسابات على أفضل حال.</div>
+      <div class="formula">الكفاءة التصميمية/التصنيعية ESF = (Wp / (A × 1000)) × 100%</div>
+    `},
+    {t:'المواصفات الحرارية: معامل الحرارة والفاقد', body:`
+      <div class="card"><h3>تأثير الحرارة على أداء اللوح</h3>
+      <ul>
+        <li>عند ارتفاع حرارة أشباه الموصلات يؤدي ذلك إلى انخفاض الجهد وارتفاع التيار بشكل طفيف.</li>
+        <li>بشكل عام، تنخفض قدرة الخلية مع ارتفاع درجة الحرارة.</li>
+      </ul>
+      <ul>
+        <li><b>المعامل الحراري لقدرة اللوح (P mpp):</b> نسبة انخفاض قدرة اللوح مقابل كل ارتفاع درجة حرارة فوق 35°م. المعامل الحراري لمعظم الألواح حوالي 0.41% لكل درجة حرارة. أفضل الألواح قدرة حرارية (Sun Power وPana Sonic) يكون معاملها الحراري 0.3%.</li>
+        <li>درجة حرارة الخلية في نظام NOCT هي 45°م وبالتالي عند ارتفاع بقيمة 20°م أي فقد بنسبة 6–8% في القدرة بسبب ارتفاع درجة الحرارة.</li>
+        <li><b>المعامل الحراري لجهد الدارة المفتوحة (Voc):</b> نسبة انخفاض جهد الدارة المفتوحة لكل ارتفاع درجة حرارة فوق 25°م.</li>
+        <li><b>المعامل الحراري لتيار دارة القصر (Isc):</b> نسبة ارتفاع تيار القصر للوح لكل ارتفاع درجة حرارة فوق 25°م — ارتفاع طفيف قد لا يُذكر.</li>
+      </ul>
+      <div class="formula">كل زيادة درجة حرارة = 0.41% (المعامل الحراري) &nbsp;→&nbsp; زيادة 20 درجة = x (نسبة الفقد)</div>
+      </div>
+
+      <div class="calc" data-calc="thermal">
+        <div class="calc-title">حاسبة الفاقد الحراري في قدرة اللوح</div>
+        <div class="calc-row">
+          <div class="field"><label>قدرة اللوح عند 25°م (واط)</label><input type="number" step="any" id="th_p" value="250"></div>
+          <div class="field"><label>درجة الحرارة الفعلية (°م)</label><input type="number" step="any" id="th_t" value="40"></div>
+          <div class="field"><label>المعامل الحراري %/°م</label><input type="number" step="any" id="th_c" value="0.41"></div>
+        </div>
+        <button class="calc-btn" onclick="calcThermal()">احسب الفاقد</button>
+        <div class="calc-out empty" id="th_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'العمر الافتراضي والضمانة', body:`
+      <div class="card"><h3>تدهور القدرة مع الزمن</h3>
+      <ul>
+        <li>معظم الألواح عمرها الافتراضي 25 سنة، لكن قدرتها تنخفض مع الوقت.</li>
+        <li>معظم الألواح تنخفض قدرتها إلى 90% في أول 10 سنوات، ثم إلى 80% حتى 25 سنة.</li>
+        <li>ألواح Sun Power تعطي 95% في أول 5 سنوات، ثم تنخفض تدريجيًا 0.4% لكل سنة حتى آخر 20 سنة — أي أنها تضمن الحصول على قدرة 87% على مدار 25 سنة (تخسر 5% أول 5 سنوات والباقي 8%).</li>
+      </ul>
+      </div>
+
+      <div class="calc" data-calc="degrade">
+        <div class="calc-title">حاسبة تدهور قدرة اللوح عبر السنوات</div>
+        <div class="calc-row">
+          <div class="field"><label>قدرة اللوح الأصلية (واط)</label><input type="number" step="any" id="dg_p" value="350"></div>
+          <div class="field"><label>فقد أول 6 سنوات %</label><input type="number" step="any" id="dg_first" value="6"></div>
+          <div class="field"><label>فقد كل سنة بعدها %</label><input type="number" step="any" id="dg_yearly" value="0.15"></div>
+          <div class="field"><label>عدد السنوات المطلوب حسابها</label><input type="number" step="any" id="dg_years" value="25"></div>
+        </div>
+        <button class="calc-btn" onclick="calcDegrade()">احسب</button>
+        <div class="calc-out empty" id="dg_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'شركات تصنيع الألواح الشمسية', body:`
+      <div class="card"><h3>أشهر الشركات المصنّعة</h3>
+      <ul style="columns:2">
+        <li>Canadian Solar</li><li>Q Cell</li><li>Pana Sonic</li><li>LG</li>
+        <li>Suntech</li><li>Jinko</li><li>Aja Solar</li>
+      </ul>
+      </div>
+    `},
+    {t:'هياكل التثبيت وتوجيه الألواح الشمسية', body:`
+      <div class="card"><h3>اتجاه المصفوفة الشمسية</h3>
+      <ul>
+        <li>في النصف الشمالي من الكرة الأرضية تكون الألواح موجّهة جهة الجنوب، وفي النصف الجنوبي تكون موجّهة للشمال — وذلك حسب عدد الألواح ووقت التشغيل للأحمال التي يعتمد عليها النظام الشمسي.</li>
+        <li>يمكن الانحراف قليلًا نحو الجنوب الشرقي أو الجنوب الغربي (10–15 درجة) حسب موقعك وحسب المؤثرات الواقعة عليه من ظل وعازل وغيرها.</li>
+        <li>في حالة المزارعين يتم إزاحة الاتجاه إلى الجنوب الشرقي لأن أغلب أعمالهم صباحًا لكي يستعمل الشمس في الصباح.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>زاوية ميل المصفوفة Tilt Angle</h3>
+      <p>القاعدة في تحديد زاوية الميل هي انتاج أكبر قدر من الطاقة، وتتم من خلال وضع زاوية اللوح مساوية لخط العرض للمنطقة المعدومة — مثل فلسطين التي تقع على خط عرض 32، أي أفضل زاوية يتم تثبيت الألواح عليها.</p>
+      <div class="formula">حسابات أدق (خط عرض بين 25° و50°): زاوية التثبيت = (0.76 × درجة العرض) + 3.1</div>
+      <p>في هذه الحالة تكون الإنتاجية السنوية 70 – 82% من أقصى إنتاجية سنوية للنظام.</p>
+      <p>للهياكل المتحركة في محور واحد (تُعدَّل زاوية الميل يدويًا أو باستخدام محرك، مرتين في السنة صيفًا وشتاءً — لخط عرض بين 25 و50°):</p>
+      <div class="formula">الصيف: زاوية الميل = (0.92 × درجة العرض) − 27.3</div>
+      <div class="formula">الربيع والخريف: زاوية الميل = (0.98 × درجة العرض) − 2.3</div>
+      <div class="formula">الشتاء: زاوية الميل = (0.89 × درجة العرض) − 24</div>
+      <p>الفرق بين إنتاج الثابت والمتحرك في محور واحد لا يتعدى 5% من الإنتاجية، وهذا لا يقابله زيادة في تكاليف التركيب والصيانة (لذلك غالبًا لا يُعتبر مجديًا اقتصاديًا اليوم بعد انخفاض أسعار الخلايا الشمسية). أما الهياكل المتحركة في محورين (Harding system — محركان يتبعان الشمس بحيث تكون الألواح دائمًا عمودية على الشمس بحركة 360°) فتزيد الإنتاج بحوالي 28% لكنها لم تعد مجدية اقتصاديًا حاليًا بسبب انخفاض أسعار الخلايا وارتفاع أسعار المحركات والهياكل.</p>
+      </div>
+
+      <div class="calc" data-calc="tilt">
+        <div class="calc-title">حاسبة زاوية الميل المثلى (هيكل ثابت)</div>
+        <div class="calc-row">
+          <div class="field"><label>خط العرض (درجة) — فلسطين ≈ 32</label><input type="number" step="any" id="tl_lat" value="32"></div>
+        </div>
+        <button class="calc-btn" onclick="calcTilt()">احسب زاوية التثبيت</button>
+        <div class="calc-out empty" id="tl_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'أنواع هياكل تثبيت الألواح وصناعتها', body:`
+      <div class="card"><h3>أنواع الهياكل</h3>
+      <ul>
+        <li><b>الهيكل الثابت (Fixed Structure):</b> يُثبَّت على ميل ثابت طوال العام، أفضل تثبيت ممكن للألواح يعطي أفضل إنتاجية عند تثبيت الميل على زاوية مساوية لخط العرض في تلك المنطقة.</li>
+        <li><b>هيكل متحرك في محور واحد:</b> يُعدَّل ميله بمحرك أو يدويًا مرتين سنويًا (صيف/شتاء).</li>
+        <li><b>هيكل متحرك في محورين (Harding system):</b> يتبع الشمس بمحركين بحركة عمودية دائمة (360°).</li>
+      </ul>
+      </div>
+      <div class="card"><h3>صناعة الهياكل من المواد</h3>
+      <ul>
+        <li><b>الألمنيوم:</b> خفيف الوزن، مقاومته عالية للرطوبة والعوامل الجوية.</li>
+        <li><b>حديد مجلفن:</b> غالٍ نسبيًا ويسهل تنفيذه نسبيًا.</li>
+        <li><b>حديد عادي مدهون بمادة عازلة:</b> أقل تكلفة من الحديد المجلفن ويسهل تنفيذه نسبيًا.</li>
+      </ul>
+      <div class="formula">L1 = وتر × cos θ &nbsp;&nbsp; L2 = وتر × sin θ &nbsp;&nbsp; L4 = L2 + L3 &nbsp;&nbsp; L5 = عرض اللوح × عدد الألواح</div>
+      <p>L3 تُحدَّد حسب ظروف مكان التركيب بما يتناسب مع العوامل المحيطة.</p>
+      <div class="warn">يجب رش مادة عازلة عند كل نقطة لحام في الهيكل المعدني.</div>
+      <p><b>لتثبيت الحامل:</b> نجعل حديد بالسقف مع صب باطون عليها، وقواعد باطون خارجية لتثبيت أرجل الحامل. علميًا يُترك 30سم أعلى وأسفل اللوح خارج الحامل.</p>
+      </div>
+    `},
+    {t:'توصيل المصفوفة الشمسية وطرق توصيلها', body:`
+      <div class="card"><h3>أشكال التوصيل الأربعة</h3>
+      <ul>
+        <li><b>توصيل التوالي (Series):</b> يتضاعف الجهد ويبقى التيار ثابتًا (سالب مع موجب أو العكس).</li>
+        <li><b>توصيل التوازي (Parallel):</b> يتضاعف التيار ويبقى الجهد ثابتًا (سالب مع سالب، موجب مع موجب).</li>
+        <li><b>التوصيل المدمج (Series-Parallel):</b> يتضاعف التيار والجهد معًا.</li>
+      </ul>
+      <p style="font-size:.85rem;color:var(--muted)">مثال من المذكرة: 6 ألواح كل منها Voc = 37.5V وIsc = 8.75A → على التوالي: 225V و8.75A. على التوازي: 37.5V و52.5A. مدمج (2 توالي × 3 توازي): 112.5V و17.5A تقريبًا.</p>
+      </div>
+
+      <div class="calc" data-calc="array">
+        <div class="calc-title">محاكي توصيل المصفوفة الشمسية</div>
+        <div class="calc-row">
+          <div class="field"><label>Voc للوح الواحد (فولت)</label><input type="number" step="any" id="ar_voc" value="37.5"></div>
+          <div class="field"><label>Isc للوح الواحد (أمبير)</label><input type="number" step="any" id="ar_isc" value="8.75"></div>
+          <div class="field"><label>عدد الألواح على التوالي (Series)</label><input type="number" step="any" id="ar_s" value="2"></div>
+          <div class="field"><label>عدد المجموعات المتوازية (Parallel)</label><input type="number" step="any" id="ar_p" value="3"></div>
+        </div>
+        <button class="calc-btn" onclick="calcArray()">احسب V و I للمصفوفة</button>
+        <div class="calc-out empty" id="ar_out">النتيجة ستظهر هنا…</div>
+      </div>
+
+      <div class="card"><h3>ما يهم عند اختيار المنظم (منظم الشحن)</h3>
+      <ul>
+        <li>مدى جهد دخل الألواح على المنظم (Vmax، Vmin).</li>
+        <li>قدرة المنظم بالنسبة للألواح — تحديد أكبر عدد من الألواح لازمة للتوصيل: <span class="mono">أكبر عدد ألواح يستوعبها المنظم = قدرة المنظم / قدرة اللوح الواحد</span>.</li>
+        <li>مدى جهد المنظم يُستخدم لتحديد آلية توصيل الألواح مع بعضها للحصول على جهد رئيسي يناسب مدخل الألواح في المنظم (STRING يحدد عدد الألواح الواحد).</li>
+      </ul>
+      </div>
+    `},
+  ],
+  quiz:[
+    {q:'ما وظيفة الـ Blocking diode في اللوح الشمسي؟', opts:['زيادة كفاءة الخلايا','منع رجوع التيار من البطارية إلى اللوح ليلًا','رفع الجهد','خفض التيار'], correct:1, exp:'يوضع Blocking diode على أطراف اللوح لمنع رجوع التيار من البطارية إلى اللوح، وهي حالة ممكن حدوثها ليلًا.'},
+    {q:'أي القيمتين تحددان على الترتيب عدد الألواح الممكن توصيلها على التوالي وعلى التوازي؟', opts:['Voc ثم Isc','Isc ثم Voc','Vmp ثم Imp','Imp ثم Vmp'], correct:0, exp:'قيمة Voc تحدد عدد الألواح الممكن توصيلها على التوالي، وقيمة Isc تحدد عدد الألواح الممكن توصيلها على التوازي.'},
+    {q:'أي نوع من الألواح لونه أزرق وشكله عشوائي وكفاءته أقل؟', opts:['Mono-crystalline','Poly-crystalline','Thin film','Bifacial'], correct:1, exp:'الألواح متعددة البلورة (Poly) لونها أزرق وشكلها عشوائي وكفاءتها أقل من Mono.'},
+    {q:'عند أي درجة حرارة وإشعاع تُقاس القيم وفق مقياس STC؟', opts:['20°م و800W/m²','25°م و1000W/m²','0°م و500W/m²','35°م و1200W/m²'], correct:1, exp:'STC (Standard Test Conditions) تُقاس عند 25°م وإشعاع 1000W/m².'},
+    {q:'ما أفضل زاوية تقريبية لتثبيت الألواح في فلسطين حسب خط عرضها؟', opts:['0 درجة','15 درجة','32 درجة','60 درجة'], correct:2, exp:'فلسطين تقع على خط عرض 32 تقريبًا، وهي أفضل زاوية لتثبيت الألواح لتحقيق أعلى إنتاجية.'},
+    {q:'في توصيل الألواح على التوالي، ماذا يحدث للجهد والتيار؟', opts:['يتضاعف الجهد ويثبت التيار','يتضاعف التيار ويثبت الجهد','يتضاعفان معًا','يثبتان معًا'], correct:0, exp:'التوصيل على التوالي يضاعف الجهد بينما يبقى التيار ثابتًا كما هو في اللوح الواحد.'},
+  ]
+},
+{
+  id:'u4', title:'البطارية', icon:'🔋',
+  desc:'أنواع البطاريات، مكوناتها، مواصفاتها الفنية، أسباب فشلها، وطرق توصيلها في نظام الطاقة الشمسية.',
+  topics:[
+    {t:'تعريف البطارية ومكوناتها', body:`
+      <div class="card"><h3>ما هي البطارية؟</h3>
+      <p>هي مخزن للطاقة يمكن استخدامها وقت الحاجة، ويمكن إعادة شحنها بعد ما تم تفريغه عن طريق الشحن بواسطة ألواح الطاقة الشمسية أو مصدر آخر.</p>
+      <ul>
+        <li><b>بنك البطاريات (Battery Bank / Power):</b> مجموعة البطاريات الموصولة على النظام الشمسي.</li>
+        <li><b>السعة الكلية (Ah):</b> وحدة قياس سعة مجموعة البطاريات.</li>
+        <li><b>Battery cell:</b> تتكون من مجموعة من الألواح المعدنية التي تتكون على الغلب من الرصاص لأنها أسرع في التفاعل الكيميائي، ويوجد بين المحول والألواح المعدنية المكوّنة للأنود والكاثود. جهد الخلية الواحدة ≈ 2V.</li>
+      </ul>
+      </div>
+    `},
+    {t:'أنواع البطاريات', body:`
+      <div class="grid2">
+        <div class="card"><h3>1. البطاريات الأساسية (Primary Battery)</h3>
+        <ul>
+          <li>يتم شحنها لمرة واحدة فقط ولا يمكن إعادة شحنها بعد التفريغ، وبالتالي يتم استبدالها بالأخرى عند انتهاء شحنتها.</li>
+          <li>لا تُستخدم في أنظمة الطاقة الشمسية.</li>
+          <li>يتم تخزين الطاقة فيها لمرة واحدة فقط وغير قابلة للشحن.</li>
+          <li>منها البطاريات الجافة المستخدمة في التطبيقات الصغيرة (life cycle = 1).</li>
+        </ul>
+        </div>
+        <div class="card"><h3>2. البطاريات الثانوية (Secondary Battery)</h3>
+        <ul>
+          <li>بطاريات يتم فيها تخزين الطاقة لتزويد الأحمال وقت الحاجة، وعند تفريغها يمكن إعادة شحنها عددًا محددًا من المرات.</li>
+          <li>تُستخدم في أنظمة الطاقة الشمسية.</li>
+          <li>عدد مرات الشحن والتفريغ يُسمى Cycle life.</li>
+        </ul>
+        </div>
+      </div>
+      <div class="card"><h3>من حيث إعادة الشحن</h3>
+      <div class="grid2">
+        <div><p><b>قابلة للشحن:</b></p><ul><li>Lead-Acid</li><li>Lithium-ion</li></ul></div>
+        <div><p><b>غير قابلة للشحن:</b></p><ul><li>Zinc chloride</li><li>Alkaline</li><li>Zinc carbon</li><li>Lithium</li></ul></div>
+      </div>
+      </div>
+    `},
+    {t:'بطاريات الرصاص الحمضية محكمة الإغلاق (VRLA/AGM/GEL)', body:`
+      <div class="card"><h3>VRLA — Valve Regulated Lead Acid</h3>
+      <p>بطارية ألواح رصاص محكمة الإغلاق ذات صمام تنظيم؛ يقوم صمام التنظيم بتنظيم عملية تفريغ غاز الهيدروجين المنبعث من المحلول (المادة المتأينة) نتيجة التفاعل الكيميائي بين الألواح (الرصاص)، ويكون موجودًا على السطح العلوي لهيكل البطارية. تتنبعث الغازات أثناء عمليتي الشحن والتفريغ.</p>
+      <p>تعتمد السعة الكلية للبطارية على: نوع المادة (المحلول) وكميتها، عدد شرائح الرصاص في الخلية الواحدة، ومساحة سطح الشريحة الواحدة.</p>
+      </div>
+      <div class="card"><h3>مميزات بطاريات الرصاص محكمة الإغلاق</h3>
+      <ul>
+        <li>متوافرة بشكل كبير مقارنة ببطاريات الليثيوم أيون.</li>
+        <li>لا تحتاج إلى صيانة مقارنة بالبطاريات السائلة.</li>
+        <li>تكلفتها منخفضة مقارنة ببطاريات الليثيوم أيون.</li>
+        <li>أقل خطورة وعرضة للتلف مقارنة بالبطاريات السائلة.</li>
+        <li>يصل عمق التفريغ إلى 80% وهذا أنسب في النظام الشمسي.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>عيوبها</h3>
+      <ul>
+        <li>صعوبة تحقيق المرحلة الأخيرة من الشحن (أي مرحلة صيانة تحتاج مدة طويلة).</li>
+        <li>ضعف الشحن عند التيارات الصغيرة.</li>
+        <li>تعدد أسباب فشلها.</li>
+        <li>عمرها الافتراضي صغير نسبيًا.</li>
+        <li>معدل شحن وتفريغ منخفض.</li>
+        <li>تتأثر بارتفاع وانخفاض درجات الحرارة.</li>
+      </ul>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>بطاريات الجل (Gel)</h3>
+        <p>يُضاف للمحلول مادة السيليكا لينتج مادة خواصها تشبه الجل، فيصبح المحلول أكثر تماسكًا وتتواجد بقيم معدلات شحن وتفريغ C10, C20.</p>
+        <ul>
+          <li>لا تحتوي تهوية جيدة، تعمل في درجات حرارة مرتفعة نسبيًا.</li>
+          <li>معدل تفريغ بطيء، تتلف بسهولة ويقل عمرها لعدم الشحن بالطريقة المثالية.</li>
+          <li>لا تُستخدم لأحمال بتيار بدء عالٍ (مقاومتها الداخلية كبيرة)، ولا تعمل في درجة حرارة التجمد بسهولة.</li>
+        </ul>
+        </div>
+        <div class="card"><h3>بطاريات AGM — الألياف الزجاجية الحصيرة</h3>
+        <p>Absorbed Glass Mat: يتم امتصاص المحلول داخل الألياف الزجاجية، ما يمنع امتصاص المكونات الحمضية ويجعلها أكثر أمانًا وتتواجد بمعدلات شحن وتفريغ C10.</p>
+        <ul>
+          <li>تعمل في درجات حرارة باردة أقل من 32.</li>
+          <li>تُستخدم للأحمال ذات تيار بدء عالٍ (مقاومتها الداخلية صغيرة جدًا).</li>
+          <li>عمرها الافتراضي طويل، يمكن إعادة شحنها بسهولة (5 مرات أسرع).</li>
+          <li>قليلة التكلفة مقارنة بالحمل، لكن باهظة الثمن مقارنة بالبطاريات السائلة.</li>
+          <li>تقوم بأداء أفضل تحت 32 درجة حرارة، ويمكن تخزينها لفترة طويلة، ومحتواها صديق للبيئة.</li>
+        </ul>
+        </div>
+      </div>
+    `},
+    {t:'أسباب فشل بطاريات الطاقة الشمسية', body:`
+      <div class="card"><h3>الأسباب الثمانية الشائعة</h3>
+      <ol>
+        <li><b>ارتفاع معدل الشحن:</b> اختيار تيار شحن بقيمة عالية غير مناسبة لسعة البطارية بهدف وقوع الشحن السريع، ما يؤثر ذلك على سعة البطارية.</li>
+        <li><b>الشحن الزائد عن الحد الطبيعي:</b> استمرار عملية الشحن بعد الوصول إلى الحالة الممتلئة، وهذا يسبب الصفائح الموجبة للبطارية.</li>
+        <li><b>شحن البطارية بشكل جزئي.</b></li>
+        <li><b>عدم شحن البطارية إلى الحالة الممتلئة.</b></li>
+        <li><b>تخزين البطارية أو تركها دون استخدام وهي غير ممتلئة الشحن:</b> هذه العملية تكرارها يسبب عملية الكبرتة الكبيرة التي تقلل سعة البطارية وبالتالي يقل عمرها الافتراضي؛ وتكرارها بشكل مستمر في وجود درجات حرارة عالية يؤدي إلى تلف دائم للبطارية.</li>
+        <li><b>ارتفاع معدل التفريغ:</b> بسبب تشغيل حمل قدرته عالية أو تشغيل عدة أحمال في نفس الوقت، وهذا يقلل من سعة البطارية؛ وفي هذه الحالة كفاءة التفاعل الكيميائي لا يتم بكفاءة عالية، وفي معدلات التفريغ البطيء يتخلل المحلول داخل الصفائح بشكل جيد وبذلك يوجد جاهزية أكبر سعة للتفريغ.</li>
+        <li><b>التفريغ العميق جدًا:</b> بالرغم من أن البطاريات قادرة على التفريغ حتى 80% في الظروف العادية، لكن يُفضَّل تفريغها لما يقارب أقصى 50%، أي نصح بترك 30% للطوارئ، وكلما قلّ دورة التفريغ أقل كلما زاد العمر الافتراضي.</li>
+        <li><b>التفريغ الذاتي:</b> تفقد جميع البطاريات طاقة كهربائية إذا لم تستخدم وتزداد نسبة التفريغ الذاتي في وجود أحد العوامل التالية: ارتفاع درجة الحرارة وفترة التخزين، دخول البطارية في حالة الكبرتة، تراكم غبار وأوساخ على البطارية.</li>
+      </ol>
+      <div class="note">البطارية ذات التفريغ الأقل هي التي تكون مكوناتها الداخلية مصنوعة من مواد وسبائك فعالة.</div>
+      </div>
+    `},
+    {t:'الاستخدام الأمثل والمواصفات الفنية للبطاريات', body:`
+      <div class="card"><h3>الاستخدام الأمثل للبطاريات</h3>
+      <ul>
+        <li>ربط البطارية بمنظم شحن جيد (smart) يحمي من زيادة الشحن ويفصل عن قيمة جهد القطع ويحدد قيمة تيار الشحن بحيث لا يزيد عن القيمة الطبيعية عن معدل الشحن الطبيعي الموصى به.</li>
+        <li>في حالة ربط أحمال DC مباشرة يجب متابعة جهد البطارية بشكل مستمر بحيث لا يهبط عن جهد القطع.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>يتم تصميم البطاريات بناءً على:</h3>
+      <ul>
+        <li>تغطية الأحمال المطلوبة لعدد ساعات مطلوبة (أي تحديد كمية الأحمال وعدد ساعات تشغيلها).</li>
+        <li>الوصول إلى عمق تفريغ 50%.</li>
+        <li>ألا يزيد معدل الشحن والتفريغ عن القيمة الموصى بها.</li>
+        <li>الوصول إلى الحالة الممتلئة دائمًا وعدم الاحتفاظ بالبطارية بشحنة جزئية.</li>
+        <li>محاولة تقليل عدد دورات الشحن والتفريغ.</li>
+        <li>وضع البطارية في مكان ذو تهوية جيدة.</li>
+        <li>عدم ترك البطارية بشحنة جزئية.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>المواصفات الفنية</h3>
+      <ul>
+        <li><b>Normal Voltage — الجهد الاسمي</b></li>
+        <li><b>Battery Capacity — سعة البطارية (Ah):</b> مقياس لقدرة البطارية على تزويد أو تخزين الطاقة الكهربائية.</li>
+        <li><b>أمبير ساعة:</b> نقل كمية من التيار مقدارها 1 أمبير خلال ساعة واحدة.</li>
+      </ul>
+      <p style="font-size:.85rem;color:var(--muted)">مثال: بطارية جهدها 12V وسعتها 100Ah → طاقتها 12 × 100 = 1200 واط ساعة.</p>
+      </div>
+    `},
+    {t:'حالة الشحن SOC وعمق التفريغ DoD', body:`
+      <div class="card"><h3>State of Charge (SOC)</h3>
+      <p>تعبّر عن نسبة الكمية المختزنة في البطارية.</p>
+      <div class="formula">SOC = 100% − DoD</div>
+      <ul>
+        <li><b>Life Cycle:</b> عدد دورات الشحن والتفريغ للبطارية قبل هبوط سعتها إلى 80% أو 60% من سعتها الأساسية، وتتناقص السعة تدريجيًا مع كل دورة شحن وتفريغ.</li>
+        <li>توجد علاقة عكسية بين Life Cycle وعمق التفريغ: كلما زاد DoD قلّت Life Cycle.</li>
+        <li><b>معدل الشحن والتفريغ C-Rate:</b> النسبة بين سعة البطارية وكمية تيار الشحن أو التفريغ. مثال: C20/C10 — يمكن تفريغها على أفضل استخدام في 10 أو 20 ساعة.</li>
+        <li><b>كفاءة البطارية (Battery Efficiency):</b> تُقدَّر كفاءة بطاريات الرصاص الحمضية بحوالي 70%.</li>
+      </ul>
+      </div>
+
+      <div class="calc" data-calc="soc">
+        <div class="calc-title">حاسبة DoD / SOC وأفضل تفريغ</div>
+        <div class="calc-row">
+          <div class="field"><label>سعة البطارية (Ah)</label><input type="number" step="any" id="sc_ah" value="200"></div>
+          <div class="field"><label>جهد البطارية (V)</label><input type="number" step="any" id="sc_v" value="12"></div>
+          <div class="field"><label>الكمية المُفرَّغة (Ah)</label><input type="number" step="any" id="sc_used" value="20"></div>
+        </div>
+        <button class="calc-btn" onclick="calcSOC()">احسب</button>
+        <div class="calc-out empty" id="sc_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'أنواع البطاريات من حيث شكل صفائح الرصاص', body:`
+      <div class="grid2">
+        <div class="card"><h3>صفائح مسطحة الشكل (Flat Plates)</h3>
+        <p>تكون أقطاب الرصاص داخل البطارية على شكل صفائح متراصة، عمرها من 10 إلى 12 سنة. معدل الشحن والتفريغ C20.</p>
+        </div>
+        <div class="card"><h3>صفائح اسطوانية الشكل (Tubular Plates)</h3>
+        <p>تكون أقطاب الرصاص على شكل أسطوانات متداخلة، عمرها الافتراضي من 20 إلى 25 سنة. معدل الشحن والتفريغ C10. أشهرها OPZV.</p>
+        </div>
+      </div>
+      <div class="note">توصيل البطاريات يكون مثل توصيل الألواح الشمسية: توالي أو توازي أو الاثنين معًا (مركب).</div>
+    `},
+    {t:'توصيل البطاريات وحساب عدد البطاريات اللازمة', body:`
+      <div class="card"><h3>قاعدة عامة</h3>
+      <ul>
+        <li>عدد البطاريات على التوالي يحدَّد بجهد النظام (12/24/48V) مقسومًا على جهد البطارية الواحدة.</li>
+        <li>عدد المجموعات المتوازية (Strings) يحدَّد بناءً على السعة الكلية المطلوبة أو تيار الشحن الكلي المطلوب.</li>
+        <li>يُفضَّل الحساب عند نسبة تفريغ DoD 50% كأساس لعمر افتراضي جيد للبطارية.</li>
+      </ul>
+      </div>
+
+      <div class="calc" data-calc="battbank">
+        <div class="calc-title">حاسبة عدد البطاريات اللازمة لحمل معيّن</div>
+        <div class="calc-row">
+          <div class="field"><label>قدرة الحمل (واط)</label><input type="number" step="any" id="bb_load" value="60"></div>
+          <div class="field"><label>عدد ساعات التشغيل يوميًا</label><input type="number" step="any" id="bb_hours" value="7"></div>
+          <div class="field"><label>جهد النظام (V)</label><input type="number" step="any" id="bb_sysv" value="24"></div>
+          <div class="field"><label>جهد البطارية الواحدة (V)</label><input type="number" step="any" id="bb_bv" value="12"></div>
+          <div class="field"><label>سعة البطارية (Ah)</label><input type="number" step="any" id="bb_bah" value="100"></div>
+          <div class="field"><label>عمق التفريغ المسموح DoD %</label><input type="number" step="any" id="bb_dod" value="50"></div>
+        </div>
+        <button class="calc-btn" onclick="calcBattBank()">احسب عدد البطاريات</button>
+        <div class="calc-out empty" id="bb_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+  ],
+  quiz:[
+    {q:'ما هو Life Cycle الخاص بالبطاريات الأساسية (Primary)؟', opts:['غير محدود','1','C10','C20'], correct:1, exp:'البطاريات الأساسية تُشحن وتُستخدم لمرة واحدة فقط، أي Life cycle = 1.'},
+    {q:'أي نوع من البطاريات محكمة الإغلاق يستخدم للأحمال ذات تيار بدء عالٍ لأن مقاومته الداخلية صغيرة جدًا؟', opts:['Gel','AGM','Flat Plate العادية','Zinc Carbon'], correct:1, exp:'بطاريات AGM تُستخدم للأحمال ذات تيار البدء العالي لأن مقاومتها الداخلية صغيرة جدًا، بعكس الجل.'},
+    {q:'ما العلاقة بين عمق التفريغ (DoD) وعدد دورات الحياة (Life Cycle)؟', opts:['علاقة طردية','علاقة عكسية','لا توجد علاقة','تتساوى دائمًا'], correct:1, exp:'كلما زاد عمق التفريغ DoD قلّ عدد دورات الحياة Life Cycle للبطارية — علاقة عكسية.'},
+    {q:'كم يبلغ عمق التفريغ الموصى به عمليًا لإطالة عمر بطارية الرصاص الحمضية في النظام الشمسي؟', opts:['10%','50%','90%','100%'], correct:1, exp:'رغم قدرة بعض البطاريات على التفريغ حتى 80%، يُنصح عمليًا بحد أقصى 50% لإطالة العمر الافتراضي.'},
+    {q:'صفائح البطاريات الاسطوانية الشكل (Tubular) مقارنة بالمسطحة (Flat):', opts:['عمرها أقصر','معدل شحنها C20','عمرها أطول (20-25 سنة)','لا تُستخدم في الطاقة الشمسية'], correct:2, exp:'الصفائح الاسطوانية (Tubular) عمرها الافتراضي أطول (20 إلى 25 سنة) بمعدل شحن/تفريغ C10.'},
+  ]
+},
+{
+  id:'u5', title:'الانفيرتر الشمسي', icon:'🔌',
+  desc:'منظم الشحن الشمسي (SCC)، مراحل الشحن، أنواع المنظمات PWM وMPPT، الانفيرتر ومبدأ عمله، البرمجة، وأكواد الأعطال.',
+  topics:[
+    {t:'منظم الشحن الشمسي SCC — فكرة العمل', body:`
+      <div class="card"><h3>ما هو منظم الشحن؟</h3>
+      <p>هو جهاز إلكتروني يقوم بتنظيم الطاقة الكهربائية القادمة من الألواح الشمسية بحيث يغيّر من قيم الجهد والتيار بما يتناسب مع البطارية ليتم شحنها/تفريغها بطريقة أفضل وضمان عدم تقليل عمرها الافتراضي.</p>
+      </div>
+      <div class="card"><h3>ما يجب معرفته في smart SCC</h3>
+      <ol>
+        <li>عدد الألواح التي يمكن استيعابها ← مدى المنظم.</li>
+        <li>نظام الجهد الذي يناسب بنك البطارية (12، 24، 48V). يُكتب على المنظم مثلًا {3KVA، 2.4KW}.</li>
+      </ol>
+      <div class="formula">S = Q + P</div>
+      <p>هذا يعني أن S = 3KVA ... P = 2.4KW، ويوجد مفاقيد طاقة تستهلك دون الاستفادة منها عند SOC 100% / DoD 0%.</p>
+      <ol start="2">
+        <li>VB = أعلى ما يمكن ← عند أعلى جهد يتم توقيف الشحن.</li>
+        <li>البطارية ممتلئة Full charge.</li>
+      </ol>
+      </div>
+    `},
+    {t:'وظائف منظم الشحن الخمس', body:`
+      <div class="card"><h3>1. حماية البطارية من الشحن الزائد</h3>
+      <p>أي تتوقف عملية الشحن بعد الوصول إلى الحالة الممتلئة، هناك علاقة بين SOC وجهد البطارية، يقل الجهد عندما تقل قيمة SOC حيث يقوم منظم الشحن بقياس هذا الجهد بناءً على قيمة معينة يوقف عملية الشحن.</p>
+      </div>
+      <div class="card"><h3>2. الحماية من التفريغ الزائد</h3>
+      <p>وهو حماية من الجهد المنخفض؛ يقوم بتحديد جهد القطع المناسب لتوقيف تزويد الأحمال بالطاقة حيث يقوم منظم الشحن بقياس هذا الهد وبناء على هذه القيمة يقوم بفصل الأحمال عن البطارية. مثلًا يتم تحديد جهد القطع عند 11V أي التفريغ يكون 80% أي عند الوصول إلى 11V يقوم النظام بفصل الطاقة عن الأحمال.</p>
+      </div>
+      <div class="card"><h3>3. جهد القطع</h3>
+      <p>هو الجهد الذي يتم تحديده في الانفيرتر الشمسي والذي عنده يتم تحديد نسبة التفريغ المطلوبة حيث انه عند الوصول إلى هذه القيمة يقوم الانفيرتر والمنظم داخله بالتوقف عن التفريغ وقطع الأحمال حيث تتم إعادة الشحن وصول قيمة جهد البطارية إلى قيمة أعلى من قيمة جهد القطع.</p>
+      </div>
+      <div class="card"><h3>4. منع التيار العكسي</h3>
+      <p>في حالة غياب الشمس بسبب الغيوم أو الليل يقوم منظم الشحن بمنع التيار من الانتقال من البطارية إلى الألواح الشمية (الحاجز Blocking diode يقوم بالعملية، لكن يقوم المنظم بعمل مثل ذلك لزيادة الحماية).</p>
+      </div>
+      <div class="card"><h3>5. تحديد قيمة تيار الشحن للبطاريات</h3>
+      <p>يتم تحديد تيار الشحن في الانفيرتر الخاص في خرج المنظم بحيث يكون يساوي تيار كل مجموعة موصلة على التوالي مضروبًا في عدد المجموعات، وهذا يحسّن من أداء عملية الشحن للوصول إلى أطول عمر افتراضي يمكن الحصول عليه.</p>
+      </div>
+    `},
+    {t:'مراحل شحن البطاريات (Bulk, Boost, Float, Equalization)', body:`
+      <div class="card"><h3>1. مرحلة الشحن السريع Bulk charge</h3>
+      <p>يتم في هذه المرحلة شحن البطارية بتيار ثابت يتم تحديده في المنظم، وهنا يزداد الجهد تدريجيًا حتى الوصول إلى قيمة (14–14.4)، وفي هذه المرحلة يتم شحن من 80–90% من سعة البطارية.</p>
+      </div>
+      <div class="card"><h3>2. مرحلة التحسين Boost charge</h3>
+      <p>في هذه المرحلة يتم شحن الجزء المتبقي من البطارية بجهد ثابت قيمته (14–14.4) وتيار يتناقص تدريجيًا للوصول للصفر، هذه المرحلة تأخذ وقت أكبر في عملية الشحن من المرحلة الأولى.</p>
+      </div>
+      <div class="card"><h3>3. مرحلة الصيانة Floating/Maintenance charge</h3>
+      <p>في هذه المرحلة يتم خفض الجهد إلى (13.5–13.8) مع انعدام التيار، وفي هذه المرحلة يتم تحسين أداء الخلية للبطارية بعد عملية تفريغ آخر.</p>
+      </div>
+      <div class="card"><h3>4. مرحلة المساواة Equalization</h3>
+      <p>يتم تحسين وتعادل جهد البطارية للحصول على جهد كلي ثابت وهذا يقلل من نسبة تلف البطارية.</p>
+      </div>
+    `},
+    {t:'أنواع منظمات الشحن: PWM مقابل MPPT', body:`
+      <div class="card"><h3>الفرق من ناحية المفهوم</h3>
+      <p><b>PWM (Pulse Width Modulation):</b> التحكم في عرض النبضة — يقوم بإرسال التيار إلى البطارية على شكل نبضات كهربية، ويقوم هذا النوع بتعديل عرض النبضات وفقًا لحجم التيار المخزن في البطارية للحصول على أفضل شحن للبطارية. يعمل على خفض الجهد مع بقاء التيار على نفس القيمة.</p>
+      <p><b>MPPT (Maximum Power Point Tracking):</b> تتبع نقطة القدرة القصوى — يقوم بتحويل القدرة في الألواح بالكامل لشحن البطاريات حسب حاجتها على نطاق واسع من الجهود المختلفة عن طريق محولات الجهد المختلفة عن طريق محولات الجهد المستمر، ويختار أفضل جهد يمكن تمرير التيار عنده. يعمل على خفض الجهد إلى جهد شحن البطارية ورفع التيار إلى أعلى قيمة لشحن البطارية (رفع التيار، خفض الجهد).</p>
+      </div>
+      <div class="note">مثال من المذكرة: لوح قدرته 300W وجهده 35V وتياره 8.57A، لكن في حالة معينة أصبح الجهد 32V والتيار 6A. عند استخدام منظم PWM لشحن بطارية 12V يُخفَض الجهد من 32 إلى 14V مع بقاء التيار ثابتًا (6A) → القدرة الناتجة 84W بدل 192W (فاقد ≈56%). أما عند استخدام MPPT فيُخفَض الجهد إلى 14V مع رفع التيار إلى ≈13.7A → القدرة الناتجة ≈192W (فاقد ≈5% فقط).</div>
+
+      <div class="calc" data-calc="pwmmppt">
+        <div class="calc-title">مقارنة الفاقد: PWM مقابل MPPT</div>
+        <div class="calc-row">
+          <div class="field"><label>جهد اللوح الفعلي (V)</label><input type="number" step="any" id="pm_v" value="32"></div>
+          <div class="field"><label>تيار اللوح الفعلي (A)</label><input type="number" step="any" id="pm_i" value="6"></div>
+          <div class="field"><label>جهد شحن البطارية (V)</label><input type="number" step="any" id="pm_bv" value="14"></div>
+        </div>
+        <button class="calc-btn" onclick="calcPwmMppt()">قارن</button>
+        <div class="calc-out empty" id="pm_out">النتيجة ستظهر هنا…</div>
+      </div>
+      <table class="spec">
+        <tr><th>PWM</th><th>MPPT</th></tr>
+        <tr><td>فاقد يقل كلما كان جهد اللوح قريبًا من جهد البطارية (قديم)</td><td>يجب أن يكون جهد الألواح ضمن نطاق جهد المنظم فقط (حديث، مرونة أعلى في التصميم)</td></tr>
+        <tr><td>يتأثر بحالات القطع بدرجات الحرارة المرتفعة والإشعاع المنخفض</td><td>لا يتأثر كثيرًا لأنه يحتوي نطاق جهد واسع من جهد البطارية</td></tr>
+        <tr><td>مساحة مقطع الكوابل بين الألواح والمنظم كبيرة</td><td>مساحة مقطع الكوابل بين المصفوفة والمنظم صغيرة</td></tr>
+        <tr><td>رخيص الثمن، أحجام مختلفة حتى 60A</td><td>مرتفع الثمن، أحجام مختلفة تزيد عن 100A، مدى الجهد أعلى</td></tr>
+      </table>
+    `},
+    {t:'المواصفات الفنية لمنظم الشحن', body:`
+      <div class="card"><h3>البيانات المطلوب معرفتها</h3>
+      <ol>
+        <li>نوع المنظم: إما MPPT أو PWM.</li>
+        <li>الجهد الاسمي: 12، 24، 48V.</li>
+        <li>القدرة: مقدار الطاقة التي يمكن استيعابها من الألواح.</li>
+        <li>مدى الجهد التشغيلي في حالة MPPT يختلف من منظم لآخر حسب قدرته وجهده الاسمي.</li>
+        <li>جهد الدارة المفتوحة: أعلى جهد يمكن أن يعمل المنظم بشكل طبيعي.</li>
+        <li>تيار الشحن: قيمة يتم تعيينها حسب البطارية.</li>
+        <li>نوع البطارية: معظم أنواع المنظم لا يمكن التعديل عليها (تقوم بعض الأنواع بتحديد أفضل استخدام مع بطاريات معينة).</li>
+        <li>الكفاءة: النسبة بين الطاقة القادمة من الألواح إلى الطاقة المستخدمة في شحن البطارية.</li>
+      </ol>
+      <div class="note">ملاحظة: يمكن حساب التيار الكلي لكل String لأنه A20 والتيار الكلي 27A يمكن وضعه في أكثر من String واحدة فقط.</div>
+      </div>
+    `},
+    {t:'الانفيرتر — فكرة العمل والمواصفات', body:`
+      <div class="card"><h3>ما هو الانفيرتر؟</h3>
+      <p>جهاز يقوم بتحويل التيار المستمر (DC) إلى تيار متردد (موجة جيبية، AC). في يومنا نستخدم هذا التيار لكل استخدامات نقل الطاقة الكهربائية لأنه ملائم من التيار المستمر عند النقل لمسافات طويلة ولا يفقد نسبة كبيرة من طاقته لأغراض نقل وتوزيع الطاقة، قليل التكلفة، إلا أن التيار المستمر ذو جهد عالٍ يُستخدم لنقل الطاقة من نقطة لأخرى (مسافات أطول من AC) قد يصل جهد DC إلى ميجا فولت.</p>
+      <p>بسبب أن أغلب الحمال في بيوتنا AC ولكن الألواح والبطاريات تخرج DC لذلك نريد أن نعكس التيار من DC إلى AC عن طريق جهاز الانفيرتر. التحويل من DC إلى AC يسمى Rectifier (بالمعنى العكسي أيضًا).</p>
+      </div>
+      <div class="card"><h3>فكرة عمل الانفيرتر (3 خطوات)</h3>
+      <ul>
+        <li><b>الخطوة الأولى:</b> نقوم بتحويل الموجة المستمرة إلى موجة مربعة متكررة تعمل كأنها موجة مترددة يسير فيها التيار باتجاهين، وذلك باستخدام H-Bridge تتكون من أربعة ترانزستورات قدرة من نوع IGBT أو MOSFET يعملان معًا.</li>
+        <li><b>الخطوة الثانية:</b> الموجة المربعة تتغير شكلها كلها بشكل مفاجئ بنفس المقدار وهذا يؤدي إلى تلف الحمل الذي يعمل بتيار AC. للحصول على موجة جيبية لا بد من التحكم في مقدار التيار لدا نستخدم دارة التذبذب والتي تقوم بتقطيع الموجة إلى نبضات ذات عرض معين حسب قيمة التيار باستخدام PWM، يتم استخدام ترانزستور IGBT، يقوم بالفتح والإغلاق ملايين المرات في الثانية في هذه الوحدة.</li>
+        <li><b>الخطوة الثالثة:</b> يتم رفع الجهد إلى الجهد المطلوب لتشغيل الأحمال، وغالبًا يكون الجهد الداخل (12,24,48) وجهد الخرج 220V، ويتم ذلك باستخدام محول رافع (step up transformer).</li>
+      </ul>
+      </div>
+      <div class="card"><h3>المواصفات الفنية للانفيرتر</h3>
+      <p><b>شكل الموجة:</b></p>
+      <ol>
+        <li><b>انفيرتر الموجة المربعة:</b> يمر هذا الانفيرتر فقط بالمرحلتين الأولى والثانية حيث ينتج موجة مترددة فقط تغيّر الاتجاه فقط.</li>
+        <li><b>انفيرتر الموجة الجيبية المعدلة:</b> يمر هذا الانفيرتر بجميع الخطوات ولكن قد يسبب بعض المشكلات لبعض الأحمال الحساسة لأن الموجة غير نقية.</li>
+        <li><b>انفيرتر الموجة الجيبية النقية:</b> هو الانفيرتر المثالي لجميع الأحمال حيث يخرج موجة جيبية نقية متشابهة مع تلك التي تخرج من المولدات.</li>
+      </ol>
+      <p><b>مقدار جهد الدخل:</b> أشهرهم هي (12,24,48)V.</p>
+      <p><b>مقدار جهد الخرج:</b> 220V في نظام فاز ونل، 380V في نظام 3 فاز.</p>
+      </div>
+    `},
+    {t:'الانفيرتر الشمسي Solar Inverter وأولوية المصفوفة', body:`
+      <div class="card"><h3>الفرق عن منظم الشحن العادي</h3>
+      <p>يختلف هذا الافتراق عن منظم الشحن العادي في أنه يكون معه جهاز واحد بالإضافة إلى اللوحات الذكية للتحكم في النظام الشمسي.</p>
+      </div>
+      <div class="card"><h3>مكونات الانفيرتر الشمسي</h3>
+      <ol>
+        <li><b>منظم الشحن:</b> يُستخدم لشحن البطارية عن طريق الألواح أو تشغيل الأحمال في النهار مباشرة من الألواح.</li>
+        <li><b>الانفيرتر:</b> يُستخدم لتحويل تيار DC إلى AC بموجة جيبية مناسبة لتشغيل الأحمال دائمة التحويل ويستخدم DC إلى AC مناسب لشحن البطارية عن طريق شبكة التوزيع.</li>
+      </ol>
+      </div>
+      <div class="card"><h3>منظمات الشحن المدمجة مع الانفيرتر</h3>
+      <p>أهمية هذه الميزة هو اتساع نطاق برمجتها والتي توفر عددًا من الخيارات المختلفة:</p>
+      <ol><li>يتم برمجة وتعديل عدة معادلات منها.</li><li>قيم مرتبطة بنوع البطاريات المستخدمة.</li><li>تيار الشحن.</li><li>جهد الشحن.</li><li>جهد الصيانة.</li><li>جهد القطع.</li></ol>
+      </div>
+      <div class="card"><h3>الأولوية للمصفوفة الشمسية Solar Priority</h3>
+      <p>عندما يكون منظم الشحن منفصل عن الانفيرتر يقوم المنظم باستخدام كامل الطاقة الناتجة من الألواح الشمسية في شحن البطاريات بغض النظر عن الأحمال، وفي نفس الوقت يقوم الانفيرتر بتحويل الطاقة من البطاريات إلى الأحمال، وهذا يؤدي إلى دورات مستمرة في شحن وتفريغ وبالتالي انخفاض العمر الافتراضي للبطاريات.</p>
+      <p>لكن عند استخدام خاصية الأولوية للطاقة الشمسية (Solar Priority) يتم توصيل الطاقة مباشرة إلى الأحمال دون المرور على البطاريات، وعندها يتم استخدام البطاريات فقط عند عجز طاقة الألواح.</p>
+      </div>
+    `},
+    {t:'ربط عدة انفيرتر Multiple Inverters', body:`
+      <div class="card"><h3>الفكرة</h3>
+      <p>عبارة عن ربط عدة انفيرترات لتعمل كانفيرتر واحد لتحقيق هدف معين حيث تتم عملية الربط باستخدام لوحة تُضاف إلى الانفيرتر لا تكون مدمجة مع الانفيرتر تسمى parallel kit (RK).</p>
+      <div class="formula">عدد RK = عدد الانفيرترات</div>
+      <p><b>parallel kit:</b> عبارة عن لوحة توصيل على التوازي لأجهزة الانفيرتر كل جهاز له طاقة به أي.</p>
+      </div>
+      <div class="card"><h3>مدخلات كابلات التوصيل</h3>
+      <ol>
+        <li><b>Sharing Data Cable:</b> كابل مشاركة البيانات، يتم توصيله من الأول إلى الثاني وهكذا.</li>
+        <li><b>Sharing Current Cable:</b> كابل مشاركة التيار، يقوم بتقسيم التيار (الشحن والتفريغ) على عدد الانفيرترات.</li>
+      </ol>
+      </div>
+      <div class="card"><h3>ملاحظات</h3>
+      <ul>
+        <li>يتم توصيل جميع الأجهزة لتعمل على نفس البنك للبطاريات.</li>
+        <li>ليس شرط توصيل الألواح على كل جهاز.</li>
+        <li>يمكن ربط عدة أجهزة لتعمل معًا بحيث تكون القدرة الاجمالية هي (قدرة الانفينتر × عدد الانفينترات) ويكون أحدهم Master.</li>
+        <li>يمكنك ربط 3 انفيرترات فاز ونل لتشكل انفيرتر واحد يعمل على 3 فاز، ويتم تحديد كل فاز معين لكل انفيرتر.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>ما يظهر على شاشة الانفيرتر</h3>
+      <ol>
+        <li>البطاريات (جهد، تيار حثي).</li>
+        <li>الألواح (جهد، قدرة ناتجة).</li>
+        <li>كهرباء بلدية (جهد، تردد).</li>
+        <li>كود يدل على نوع العطل (خلل، تحذير).</li>
+        <li>يظهر عليها بطاريات تيار تفريغ احمال (AV,W,%).</li>
+        <li>كهرباء الخرج (جهد، تردد).</li>
+        <li>نسبة الحمل بالنسبة لقدرة الانفيرتر.</li>
+        <li>نسبة شحن البطارية.</li>
+      </ol>
+      <p style="font-size:.85rem;color:var(--muted)">توجد أضواء تدل على حالات: ضوء ثابت (الحمل يعتمد على البلدية / البطارية ممتلئة / يوجد خلل)، وضوء متقطع (الحمل يعتمد على النظام الشمسي / جار الشحن / يوجد تحذير).</p>
+      </div>
+    `},
+    {t:'برمجة الانفيرتر: تحديد المصدر وجهد القطع', body:`
+      <div class="card"><h3>الدخول إلى وضع البرمجة</h3>
+      <p>للدخول على برمجة الانفيرتر نضغط على زر Enter ضغطة طويلة بعدها تظهر شاشة ESC للتنقل بين الأكواد نضغط UP أو Down.</p>
+      </div>
+      <div class="card"><h3>لتحديد المصدر الأول لتغذية الأحمال — 3 حالات</h3>
+      <ol>
+        <li><b>Utl:</b> يتم تغذية الأحمال من شبكة التوزيع مباشرة، وفي حالة انقطاع الكهرباء البلدية تتم التغذية من الألواح الشمسية أو البطاريات.</li>
+        <li><b>Sbu (Solar, battery, utility):</b> يتم تغذية الأحمال أولًا من النظام الشمسي، وفي حال كانت تغذية الأحمال غير كافية يتم التعويض من البطاريات، واذا كانت الألواح والبطارية غير كافية يتم التغذية من البلدية.</li>
+        <li><b>Sol:</b> سيتم التغذية من الألواح أولًا، وفي حالة عدم كفاية الألواح سيغذي البطارية إلى الوصول إلى جهد القطع المحدد بالبطارية (Sol يقوم بالتغذية قبل Sbu لكن في بعض الطروقات) — يجب تحديد الجهد على الرقم 12.</li>
+      </ol>
+      <div class="note">عند البدء بالتفريغ من البطاريات سيتوقف التفريغ وينتقل التغذية إلى البلدية لتغطية الأحمال حسب الخيار رقم 12 الخاص بجهد القطع الذي سيتم توقيف التفريغ عند الوصول إلى جهد معين.</div>
+      </div>
+      <div class="card"><h3>إعدادات أخرى</h3>
+      <ul>
+        <li><b>مدى جهد الدخل من البلدية:</b> Apl (Appliance) المدى يكون 90-280V، UPS المدى يكون من 280-190.</li>
+        <li><b>نوع البطارية المستخدم في النظام:</b> AGM، Fld (سائلة Flooded)، أو User Defined (تحديد يدوي).</li>
+        <li><b>عند اختيار USE وUti لا نُعدّل إلا على 12، وعند اختيار Sbu أو Sol نُعدّل على 12 ويجب أن تساوي 29.</b></li>
+        <li><b>تردد الخرج (Hz):</b> 50 أو 60.</li>
+        <li><b>تحديد تيار الشحن الكلي AC من البلدية:</b> هذه القيمة تكون أقل أو تساوي تيار الشحن الكلي.</li>
+        <li><b>تحديد جهد القطع:</b> يتم برمجته فقط إذا تم برمجة مصدر التغذية Sbu أو Sol.</li>
+        <li>جهد القطع الافتراضي عند 50% تفريغ: نظام 12 (10.5–13) → 11.5V، نظام 24 (21–25) → 23V، نظام 48 (44–52) → 46V.</li>
+        <li><b>تحديد مصدر الشحن الأول للبطاريات:</b>
+          <ul>
+            <li>CSO (Solar first): سيتم الشحن من الألواح، وإذا كانت الألواح غير موجودة بتاتًا سيتم الشحن من شبكة التوزيع.</li>
+            <li>CUT (Utility first): الشحن من التوزيع فقط عند انقطاع التيار الكهربائي سيتم الشحن من الألواح.</li>
+            <li>SNU (Solar and utility): الشحن من شبكة التوزيع والألواح معًا.</li>
+            <li>OSO (Only Solar): الشحن من الألواح فقط حسب وجدت الكهرباء سواء أو لا.</li>
+          </ul>
+        </li>
+        <li><b>Alarm:</b> تحديد تفعيل الجرس (الإنذار) أو إلغاء تفعيله: bof (فعال)، bon (غير فعال).</li>
+        <li>default (Aon) يعطي رموز في حال أتى مصدر أو انقطع، يبقى.</li>
+      </ul>
+      </div>
+      <div class="card"><h3>تحديد جهد الشحن والصيانة والقطع</h3>
+      <table class="spec">
+        <tr><th>النظام</th><th>جهد الشحن</th><th>جهد الصيانة</th><th>جهد القطع 100%</th><th>جهد القطع 50%</th></tr>
+        <tr><td>12V</td><td>14.1 أو 14.5</td><td>13.5</td><td>10.5</td><td>11.5</td></tr>
+        <tr><td>24V</td><td>28.2</td><td>27</td><td>21</td><td>23</td></tr>
+        <tr><td>48V</td><td>56.4</td><td>54</td><td>44</td><td>46</td></tr>
+      </table>
+      <p><b>Battery equalization (EEN):</b> يتم وضع حالة Enable أي تفعيل المساواة، وهذا يتم اختياره عند User defined (مسؤولية المستخدم).</p>
+      </div>
+    `},
+    {t:'أكواد الأخطاء والتحذير', body:`
+      <div class="card"><h3>Fault Reference Code — أكواد الأخطاء (توقف كامل)</h3>
+      <ol>
+        <li>خلل في المروحة (المروحة متوقفة عن العمل، بعد إيقاف الانفيرتر وعند تشغيله مرة ثانية).</li>
+        <li>حرارة عالية.</li>
+        <li>جهد البطارية عالي جدًا عن الجهد الطبيعي.</li>
+        <li>جهد البطارية منخفض جدًا (البطارية شارفت على الانتهاء).</li>
+        <li>الاحتمال الأول قصر على الخرج، أو ارتفاع في درجة الحرارة بسبب دائرة converter عند ظهوره يتم فصل الاحمال.</li>
+        <li>جهد الخرج عالي جدًا.</li>
+        <li>تخطي وقت تحمل الوقت العالي (اوفرلود) في هذه الحالة يتم إطفاء جميع مكونات النظام بالترتيب (انفيرتر، الواح، دخل، خرج، أخيرًا البطارية).</li>
+        <li>جهد الدخل على الخرج عالي جدًا (الجهد الخرج طالع عن جهد دخل عالي جدًا).</li>
+        <li>لم يبدأ الجهاز بالإقلاع (خطر خلل).</li>
+        <li>خلل في ............. الداخلية.</li>
+        <li>يوجد تحميل عالي على الجهاز أو أحمال عالية أو شورت.</li>
+        <li>عكس جهد الدخل على الخرج منخفض جدًا.</li>
+        <li>خلل في soft start نفس 9.</li>
+        <li>تداخل جهود AC, DC (أي تسريب جهد DC على AC).</li>
+        <li>خلل في جهد البطارية أو خلل في توصيلها أو تعطلت أو تلفت.</li>
+        <li>خلل في جهد البطارية أو خلل في توصيلها أو تعطلت أو تلفت.</li>
+        <li>خلل في محس التيار.</li>
+        <li>جهد الخرج منخفض جدًا.</li>
+      </ol>
+      </div>
+      <div class="card"><h3>Warning Indicator — أكواد التحذير (لا يوقف النظام)</h3>
+      <ol>
+        <li>الانفيرتر يعمل ولكن المروحة معطلة (تعطلت والانفيرتر في حالة عمل).</li>
+        <li>يتم شحن البطارية بشكل زائد عن الطبيعي.</li>
+        <li>البطارية وصلت جهد القطع.</li>
+        <li>حمل عالٍ.</li>
+        <li>قدرة الخرج في حالة غير طبيعية (خارج المعدل).</li>
+        <li>خلل في الألواح أو البطاريات (لا يوجد شحن للبطاريات من الألواح والبطاريات تحتاج إليها).</li>
+        <li>قدوم جهد عالٍ في الألواح خارج مدى الجهد أدى إلى توقف الشاحن الشمسي (جهد الألواح خارج المدى).</li>
+        <li>توقف الشاحن الشمسي بسبب الاوفرلود بسبب البطارية أو الأحمال أو الاثنين معًا.</li>
+        <li>خلل في عملية المساواة (equalization).</li>
+      </ol>
+      </div>
+    `},
+    {t:'التوصيلات ودوائر الحماية وقيم القواطع', body:`
+      <div class="card"><h3>مكونات الحماية الرئيسية</h3>
+      <p>يتم وضع دوائر حماية (SPD — Surge Protection Device وقواطع وفيوزات) داخل صندوق التجميع (Combiner Box) الذي يجمع مخارج الألواح (Buspar) قبل إرسالها إلى المنظم/الانفيرتر، وتشمل الدارة أيضًا دوائر تحكم مثل mini contactor وUVR (وحدة حماية الجهد الناقص) وMTS (Manual Transfer Switch) وO.L (حماية الحمل الزائد).</p>
+      </div>
+      <div class="card"><h3>قيم القواطع والفيوزات</h3>
+      <ul>
+        <li><b>قيمة فيوز كل String من الألواح:</b> = تيار Isc للـ String مضروبًا في 1.5.</li>
+        <li><b>قاطع البطارية الكلي:</b> = التيار الكلي للبطارية مضروبًا في 1.25.</li>
+        <li><b>قاطع الألواح الرئيسي:</b> = التيار الكلي Isc للألواح مضروبًا في 1.25.</li>
+        <li><b>قاطع دخل AC:</b> = قدرة الشحن + قدرة الانفيرتر مقسومة على جهد الدخل.</li>
+        <li><b>قاطع خرج AC:</b> = قدرة الجهاز (VA) مقسومة على جهد الخرج.</li>
+      </ul>
+      </div>
+
+      <div class="calc" data-calc="breaker">
+        <div class="calc-title">حاسبة قيم القواطع والفيوزات</div>
+        <div class="calc-row">
+          <div class="field"><label>تيار Isc لكل String (A)</label><input type="number" step="any" id="bk_string" value="8.75"></div>
+          <div class="field"><label>عدد الـ Strings المتوازية</label><input type="number" step="any" id="bk_nstr" value="3"></div>
+          <div class="field"><label>التيار الكلي للبطارية (A)</label><input type="number" step="any" id="bk_batt" value="40"></div>
+        </div>
+        <button class="calc-btn" onclick="calcBreaker()">احسب قيم الحماية</button>
+        <div class="calc-out empty" id="bk_out">النتيجة ستظهر هنا…</div>
+      </div>
+    `},
+    {t:'خطوات تصميم نظام شمسي منفصل عن الشبكة (Off-Grid)', body:`
+      <div class="card"><h3>خطوات التصميم الكاملة</h3>
+      <ol>
+        <li>نقوم بحساب الطاقة في النهار والليل كلًا على حدا.</li>
+        <li>نقوم بضرب الطاقة ليلًا في 1.25 ← نسبة الفقد في البطاريات.</li>
+        <li>الطاقة في الليل = مجموع الطاقة ليلًا مضروبًا في 1.25.</li>
+        <li>مجموع الطاقة في الليل والنهار = الطاقة الكلية.</li>
+        <li class="note" style="margin:6px 0 0">يمكن اختصار الخطوات السابقة في المعادلة: الطاقة الكلية = الطاقة نهارًا + (الطاقة ليلًا × 1.25).</li>
+        <li>الطاقة المنتجة من الألواح في الساعة = الطاقة الكلية / عدد ساعات الاقتصاص.</li>
+        <li>تحديد عدد الألواح = الطاقة المنتجة في ساعة / (قدرة اللوح المستخدمة × 0.75 (نسبة الفقد في الألواح)).</li>
+        <li>تحديد آلية التوصيل للألواح.</li>
+        <li>نقارن Vmp بمدى المنظم Vmp للمنظم وكذلك مقارنة Voc بمجموع Voc للألواح.</li>
+        <li>تحديد قدرة المنظم ← قدرة المنظم ≥ قدرة الألواح.</li>
+        <li>تحديد عدد البطاريات: عن طريق C10,20 ← أكبر قدر لتحميل على البطاريات (معدل التفريغ) يتم مقارنته بأقصى حمل ليلًا أو نهارًا. أو نسبة تفريغ DoD 50%. يتم اختيار العدد الأكبر حسب نظام التشغيل.</li>
+        <li>قدرة الانفيرتر: تساوي أقصى حمل × 1.5 (VA) كل انفيرتر يتحمل ضعف قدرته (حمل زائد). القدرة (W) = VA × P.F.</li>
+      </ol>
+      <div class="note">في حال أردنا تقليل عدد الألواح أيضًا نقوم بتقليل عدد البطاريات، أو في حالة كفاية الألواح شحنتها يبقى نفس عدد البطاريات.</div>
+      </div>
+    `},
+  ],
+  quiz:[
+    {q:'ما وظيفة منظم الشحن الأساسية في النظام الشمسي؟', opts:['رفع جهد الأحمال فقط','تنظيم الطاقة القادمة من الألواح لتناسب البطارية','تحويل AC إلى DC فقط','تخزين الطاقة الشمسية'], correct:1, exp:'منظم الشحن يغيّر قيم الجهد والتيار القادمة من الألواح بما يتناسب مع البطارية لضمان شحن أفضل وعمر افتراضي أطول.'},
+    {q:'أي مرحلة من مراحل الشحن يتم فيها شحن 80-90% من سعة البطارية بتيار ثابت؟', opts:['Bulk charge','Boost charge','Floating charge','Equalization'], correct:0, exp:'في مرحلة Bulk charge يتم الشحن بتيار ثابت حتى يرتفع الجهد إلى 14-14.4V وتُشحن 80-90% من السعة.'},
+    {q:'ما الفرق الجوهري بين منظم MPPT ومنظم PWM؟', opts:['MPPT يرفع التيار مع خفض الجهد لتقليل الفاقد','PWM أغلى ثمنًا من MPPT دائمًا','MPPT لا يحتاج جهد دخل ضمن مدى معين','لا يوجد فرق'], correct:0, exp:'MPPT يخفض الجهد إلى جهد شحن البطارية ويرفع التيار للحصول على أعلى قدرة ممكنة، بعكس PWM الذي يبقي التيار ثابتًا فيسبب فاقدًا أكبر.'},
+    {q:'ما وظيفة خاصية Solar Priority؟', opts:['شحن البطارية أولًا دائمًا','تغذية الأحمال مباشرة من الألواح دون المرور بالبطاريات إلا عند الحاجة','فصل الألواح عن النظام','زيادة جهد الخرج'], correct:1, exp:'تتيح Solar Priority تغذية الأحمال مباشرة من الألواح، وتُستخدم البطاريات فقط عند عجز إنتاج الألواح، ما يقلل دورات الشحن/التفريغ ويطيل عمر البطارية.'},
+    {q:'قيمة فيوز الحماية لكل String من الألواح تُحسب بضرب تيار Isc للـ String في:', opts:['1', '1.25', '1.5', '2'], correct:2, exp:'قيمة فيوز كل String = تيار Isc للـ String مضروبًا في 1.5.'},
+    {q:'عند اختيار مصدر التغذية Utl، من أين تُغذّى الأحمال أولًا؟', opts:['من الألواح مباشرة','من شبكة التوزيع (البلدية) مباشرة','من البطاريات فقط','لا تُغذى الأحمال إطلاقًا'], correct:1, exp:'في وضع Utl تُغذَّى الأحمال من شبكة التوزيع مباشرة، وعند انقطاعها تنتقل التغذية إلى الألواح أو البطاريات.'},
+  ]
+},
+];
+
+/* =========================================================
+   SYSTEM BUILDER ACTIVITY DATA
+========================================================= */
+const SYSTEM_TYPES = {
+  offgrid:{
+    label:'نظام منفصل عن الشبكة (Off-Grid)',
+    slots:[
+      {id:'src', label:'مصدر التوليد'},
+      {id:'reg', label:'التحكم / الشحن'},
+      {id:'store', label:'التخزين'},
+      {id:'inv', label:'التحويل'},
+      {id:'out', label:'الأحمال'},
+    ],
+    answer:{src:'الواح شمسية', reg:'منظم شحن', store:'بطاريات', inv:'انفيرتر', out:'لوحة أحمال DC/AC'},
+  },
+  ongrid:{
+    label:'نظام متصل بالشبكة (On-Grid)',
+    slots:[
+      {id:'src', label:'مصدر التوليد'},
+      {id:'inv', label:'التحويل'},
+      {id:'grid', label:'الربط الخارجي'},
+      {id:'out', label:'الأحمال'},
+    ],
+    answer:{src:'الواح شمسية', inv:'انفيرتر شبكي (On-Grid Inverter)', grid:'شبكة التوزيع العمومية', out:'لوحة أحمال AC'},
+  },
+  hybrid:{
+    label:'النظام الهجين (Hybrid)',
+    slots:[
+      {id:'src', label:'مصدر التوليد'},
+      {id:'reg', label:'التحكم / الشحن'},
+      {id:'store', label:'التخزين'},
+      {id:'inv', label:'التحويل (هجين)'},
+      {id:'grid', label:'الربط الخارجي'},
+      {id:'out', label:'الأحمال'},
+    ],
+    answer:{src:'الواح شمسية', reg:'منظم شحن مدمج', store:'بطاريات', inv:'انفيرتر هجين (Hybrid Inverter)', grid:'شبكة التوزيع (اختياري)', out:'لوحة أحمال AC'},
+  },
+};
+const PIECE_POOL = [
+  'الواح شمسية','منظم شحن','منظم شحن مدمج','بطاريات','انفيرتر','انفيرتر شبكي (On-Grid Inverter)',
+  'انفيرتر هجين (Hybrid Inverter)','لوحة أحمال DC/AC','لوحة أحمال AC','شبكة التوزيع العمومية','شبكة التوزيع (اختياري)',
+  'مولد ديزل','محول رافع منفصل','مكيف هواء','بطارية سيارة',
+];
+
+/* =========================================================
+   STATE + RENDER
+========================================================= */
+let state = { mode:'home', unitIdx:0, topicIdx:0, visited:new Set() };
+const TOTAL_TOPICS = UNITS.reduce((a,u)=>a+u.topics.length,0);
+
+function totalKey(ui,ti){ return ui+'-'+ti; }
+
+function renderSidebar(){
+  const list = document.getElementById('unitList');
+  list.innerHTML = UNITS.map((u,ui)=>`
+    <div class="unit ${ui===state.unitIdx && state.mode==='learn' ? 'open':''}" data-ui="${ui}">
+      <div class="unit-head" onclick="toggleUnit(${ui})">
+        <div class="num">${u.icon}</div>
+        <div class="ttl">${u.title}</div>
+        <div class="chev">›</div>
+      </div>
+      <div class="topics">
+        ${u.topics.map((t,ti)=>`
+          <button class="topic-btn ${state.mode==='learn'&&ui===state.unitIdx&&ti===state.topicIdx?'active':''} ${state.visited.has(totalKey(ui,ti))?'visited':''}"
+            onclick="goTopic(${ui},${ti})">${t.t}<span class="dot"></span></button>
+        `).join('')}
+        <button class="topic-btn" onclick="goQuiz(${ui})" style="color:var(--blue-deep);font-weight:700;">📝 اختبر نفسك — ${u.title}</button>
+      </div>
+    </div>
+  `).join('');
+  renderProgress();
+}
+function toggleUnit(ui){
+  const els = document.querySelectorAll('.unit');
+  els.forEach((e,i)=>{ if(i===ui){ e.classList.toggle('open'); } });
+}
+function goTopic(ui,ti){
+  state.mode='learn'; state.unitIdx=ui; state.topicIdx=ti;
+  state.visited.add(totalKey(ui,ti));
+  renderSidebar(); renderMain(); window.scrollTo(0,0);
+}
+function goQuiz(ui){
+  state.mode='quiz'; state.unitIdx=ui;
+  renderSidebar(); renderMain(); window.scrollTo(0,0);
+}
+function renderProgress(){
+  const pct = Math.round(state.visited.size/TOTAL_TOPICS*100);
+  const cells = document.getElementById('progressCells');
+  const n=12, on=Math.round(n*pct/100);
+  cells.innerHTML = Array.from({length:n}).map((_,i)=>`<div class="cell ${i<on?'on':''}"></div>`).join('');
+  document.getElementById('progressText').textContent = pct+'%';
+}
+
+document.querySelectorAll('.mode-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    state.mode=b.dataset.mode;
+    renderSidebar(); renderMain(); window.scrollTo(0,0);
+  });
+});
+
+function renderMain(){
+  const main = document.getElementById('main');
+  if(state.mode==='home'){ main.innerHTML = homeHTML(); return; }
+  if(state.mode==='activity'){ main.innerHTML = activityHTML(); initActivity(); return; }
+  if(state.mode==='quiz'){ main.innerHTML = quizHTML(UNITS[state.unitIdx]); return; }
+  // learn
+  const u = UNITS[state.unitIdx], t = u.topics[state.topicIdx];
+  main.innerHTML = `
+    <div class="crumbs">الوحدة ${state.unitIdx+1} / ${UNITS.length} — ${u.title} &nbsp;›&nbsp; ${t.t}</div>
+    <div class="page">
+      <h2>${t.t}</h2>
+      <div class="sub">${u.title}</div>
+      ${t.body}
+      <div class="page-nav">
+        <button onclick="prevTopic()" ${state.unitIdx===0&&state.topicIdx===0?'disabled':''}>‹ السابق</button>
+        <button onclick="nextTopic()">التالي ›</button>
+      </div>
+    </div>`;
+}
+function prevTopic(){
+  if(state.topicIdx>0){ goTopic(state.unitIdx,state.topicIdx-1); }
+  else if(state.unitIdx>0){ const pu=state.unitIdx-1; goTopic(pu, UNITS[pu].topics.length-1); }
+}
+function nextTopic(){
+  const u=UNITS[state.unitIdx];
+  if(state.topicIdx < u.topics.length-1){ goTopic(state.unitIdx,state.topicIdx+1); }
+  else if(state.unitIdx < UNITS.length-1){ goTopic(state.unitIdx+1,0); }
+}
+
+function homeHTML(){
+  return `
+  <div class="org-banner">
+    <b>الكلية الذكية الجامعية للتعليم الحديث</b>
+    <span>مساق تصميم أنظمة الطاقة الشمسية &nbsp;·&nbsp; العام 2026 &nbsp;·&nbsp; الخليل - الحرس &nbsp;·&nbsp; إعداد وإشراف: م. محمد جميل قباجة</span>
+  </div>
+  <div class="hero">
+    <div class="kicker">MECHATRONICS · SOLAR ENERGY SYSTEMS</div>
+    <h1>الخلايا الشمسية — من الفوتون إلى المقبس</h1>
+    <p>دليل تفاعلي شامل حوّلناه من مذكرة قسم تكنولوجيا الطاقة البديلة إلى تجربة تعلّم عملية: اشرح لكل موضوع بالتفصيل، حاسبات هندسية تفاعلية لكل معادلة تقريبًا، اختبارات قصيرة لكل وحدة، ونشاط تركيب نظام شمسي كامل تسحب فيه المكوّنات الصحيحة بنفسك.</p>
+    <div class="hero-stats">
+      <div><b>${UNITS.length}</b><span>وحدات</span></div>
+      <div><b>${TOTAL_TOPICS}</b><span>موضوعًا</span></div>
+      <div><b>15+</b><span>حاسبة تفاعلية</span></div>
+      <div><b>1</b><span>نشاط تركيب نظام</span></div>
+    </div>
+  </div>
+  <h3 style="margin-bottom:12px;color:var(--text);">ابدأ من هنا</h3>
+  <div class="unit-cards">
+    ${UNITS.map((u,ui)=>`
+      <div class="unit-card" onclick="goTopic(${ui},0)">
+        <div class="n">${u.icon} وحدة ${ui+1}</div>
+        <h4>${u.title}</h4>
+        <p>${u.desc}</p>
+      </div>
+    `).join('')}
+    <div class="unit-card" onclick="document.querySelector('[data-mode=activity]').click()" style="border-color:var(--blue-deep)">
+      <div class="n" style="color:var(--blue-deep)">🧩 نشاط عملي</div>
+      <h4>تركيب نظام شمسي</h4>
+      <p>اختر نوع النظام واسحب المكوّنات الصحيحة لتركيبه من الصفر.</p>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   QUIZ ENGINE
+========================================================= */
+function quizHTML(u){
+  return `
+  <div class="crumbs">اختبار — ${u.title}</div>
+  <div class="page">
+    <h2>📝 اختبر نفسك: ${u.title}</h2>
+    <div class="sub">اختر إجابة واحدة لكل سؤال. ستظهر لك الإجابة الصحيحة والشرح فور الاختيار.</div>
+    <div id="quizBody">
+      ${u.quiz.map((q,qi)=>`
+        <div class="quiz-q" data-qi="${qi}">
+          <div class="qtext">${qi+1}. ${q.q}</div>
+          ${q.opts.map((o,oi)=>`<div class="opt" onclick="answerQuiz(${qi},${oi})" data-oi="${oi}">${o}</div>`).join('')}
+          <div class="qexp" id="exp-${qi}">💡 ${q.exp}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="quiz-score" id="quizScore">أجب عن جميع الأسئلة لعرض نتيجتك — ${0}/${u.quiz.length}</div>
+    <div class="page-nav">
+      <button onclick="goTopic(${state.unitIdx},0)">‹ العودة لمحتوى الوحدة</button>
+      <button onclick="document.getElementById('unitList').scrollIntoView()">إلى الفهرس</button>
+    </div>
+  </div>`;
+}
+let quizAnswers = {};
+function answerQuiz(qi,oi){
+  const u = UNITS[state.unitIdx]; const q = u.quiz[qi];
+  if(quizAnswers[qi]!==undefined) return;
+  quizAnswers[qi]=oi;
+  const qEl = document.querySelector(`.quiz-q[data-qi="${qi}"]`);
+  qEl.querySelectorAll('.opt').forEach((el,idx)=>{
+    if(idx===q.correct) el.classList.add('correct');
+    else if(idx===oi) el.classList.add('wrong');
+  });
+  document.getElementById('exp-'+qi).classList.add('show');
+  const answered = Object.keys(quizAnswers).length;
+  let score=0; Object.entries(quizAnswers).forEach(([k,v])=>{ if(u.quiz[k].correct===v) score++; });
+  document.getElementById('quizScore').textContent = `النتيجة: ${score}/${u.quiz.length} (أجبت عن ${answered}/${u.quiz.length})`;
+}
+// reset answers when navigating to a new quiz
+const _origGoQuiz = goQuiz;
+goQuiz = function(ui){ quizAnswers={}; _origGoQuiz(ui); };
+
+/* =========================================================
+   CALCULATORS
+========================================================= */
+function fmt(n){ if(!isFinite(n)) return '—'; return (Math.round(n*1000)/1000).toString(); }
+
+function calcOhm(btn){
+  const wrap = btn.closest('.calc');
+  const V = wrap.querySelector('[data-k="V"]').value;
+  const I = wrap.querySelector('[data-k="I"]').value;
+  const R = wrap.querySelector('[data-k="R"]').value;
+  const out = wrap.querySelector('.calc-out'); out.classList.remove('empty');
+  const has = x => x!=='' && !isNaN(x);
+  if(has(V)&&has(I)&&!has(R)){ out.innerHTML = `R = V / I = ${fmt(V/I)} Ω`; }
+  else if(has(V)&&!has(I)&&has(R)){ out.innerHTML = `I = V / R = ${fmt(V/R)} A`; }
+  else if(!has(V)&&has(I)&&has(R)){ out.innerHTML = `V = I × R = ${fmt(I*R)} V`; }
+  else if(has(V)&&has(I)&&has(R)){ out.innerHTML = `القيم الثلاث موجودة — تحقق: V/I = ${fmt(V/I)} Ω (مقارنة بـ R = ${R} Ω)`; }
+  else { out.innerHTML = `<span class="err">أدخل قيمتين على الأقل من الثلاث.</span>`; }
+}
+
+function calcPower(){
+  const V=+document.getElementById('pw_v').value, I=+document.getElementById('pw_i').value;
+  const h=+document.getElementById('pw_h').value, d=+document.getElementById('pw_d').value;
+  const price=+document.getElementById('pw_price').value;
+  const P = I*V;
+  const Eday = P*h/1000;
+  const Emonth = Eday*d;
+  const cost = Emonth*price;
+  document.getElementById('pw_out').classList.remove('empty');
+  document.getElementById('pw_out').innerHTML =
+`P = I × V = ${fmt(P)} W
+الطاقة اليومية E = P×T = ${fmt(Eday)} kW·h
+الطاقة الشهرية = ${fmt(Emonth)} kW·h
+التكلفة الشهرية ≈ ${fmt(cost)}`;
+}
+
+function calcCable(){
+  const type=document.getElementById('cb_type').value;
+  const L=+document.getElementById('cb_L').value, I=+document.getElementById('cb_I').value;
+  const V=+document.getElementById('cb_V').value, e=+document.getElementById('cb_e').value;
+  const rho=0.017e-6;
+  let A;
+  if(type==='dc'){ A = (2*L*I*rho)/(V*(e/100)); }
+  else { const pf=+document.getElementById('cb_pf').value; A = (2*L*I*rho*pf)/(V*(e/100)); }
+  const mm2 = A*1e6;
+  let rating='—';
+  if(e<=3) rating='ممتاز ✅'; else if(e<=5) rating='مقبول ⚠️'; else rating='مرفوض ❌';
+  document.getElementById('cb_out').classList.remove('empty');
+  document.getElementById('cb_out').innerHTML = `مساحة المقطع المطلوبة A ≈ ${fmt(mm2)} mm²
+تقييم نسبة الفقد المُدخلة (${e}%): ${rating}`;
+}
+document.addEventListener('change',(e)=>{
+  if(e.target && e.target.id==='cb_type'){
+    document.getElementById('cb_pf_wrap').style.display = e.target.value==='ac' ? 'flex':'none';
+  }
+});
+
+function calcRt(){
+  const mode=document.getElementById('rt_mode').value;
+  const r1=+document.getElementById('rt_r1').value, r2=+document.getElementById('rt_r2').value;
+  let rt;
+  if(mode==='series') rt = r1+r2; else rt = (r1*r2)/(r1+r2);
+  document.getElementById('rt_out').classList.remove('empty');
+  document.getElementById('rt_out').innerHTML = `Rt (${mode==='series'?'توالي':'توازي'}) = ${fmt(rt)} Ω`;
+}
+
+function calcPV(){
+  const vmp=+document.getElementById('pv_vmp').value, imp=+document.getElementById('pv_imp').value;
+  document.getElementById('pv_out').classList.remove('empty');
+  document.getElementById('pv_out').innerHTML = `Pmax = Vmp × Imp = ${fmt(vmp*imp)} W`;
+}
+
+function calcThermal(){
+  const p=+document.getElementById('th_p').value, t=+document.getElementById('th_t').value, c=+document.getElementById('th_c').value;
+  const diff = t-25;
+  const lossPct = diff>0 ? diff*c : 0;
+  const lossW = p*lossPct/100;
+  const newP = p-lossW;
+  document.getElementById('th_out').classList.remove('empty');
+  document.getElementById('th_out').innerHTML = `فرق الحرارة عن 25°م = ${fmt(diff)}°م
+نسبة الفقد = ${fmt(lossPct)}%
+كمية الفقد = ${fmt(lossW)} W
+القدرة الفعلية التقريبية ≈ ${fmt(newP)} W`;
+}
+
+function calcDegrade(){
+  const p=+document.getElementById('dg_p').value, first=+document.getElementById('dg_first').value;
+  const yearly=+document.getElementById('dg_years').value ? +document.getElementById('dg_yearly').value : 0;
+  const years=+document.getElementById('dg_years').value;
+  let lossPct;
+  if(years<=6){ lossPct = first*(years/6); }
+  else { lossPct = first + (years-6)*yearly; }
+  const powerNow = p*(1-lossPct/100);
+  document.getElementById('dg_out').classList.remove('empty');
+  document.getElementById('dg_out').innerHTML = `بعد ${years} سنة:
+نسبة الفقد التراكمية ≈ ${fmt(lossPct)}%
+قدرة اللوح المتوقعة ≈ ${fmt(powerNow)} W (من أصل ${p} W)`;
+}
+
+function calcTilt(){
+  const lat=+document.getElementById('tl_lat').value;
+  let angle;
+  if(lat>=25 && lat<=50){ angle = 0.76*lat+3.1; }
+  else { angle = lat; }
+  document.getElementById('tl_out').classList.remove('empty');
+  document.getElementById('tl_out').innerHTML = `زاوية التثبيت المثلى (هيكل ثابت) ≈ ${fmt(angle)}°
+الإنتاجية السنوية المتوقعة عند هذه الزاوية: 70–82% من أقصى إنتاجية سنوية ممكنة.`;
+}
+
+function calcArray(){
+  const voc=+document.getElementById('ar_voc').value, isc=+document.getElementById('ar_isc').value;
+  const s=+document.getElementById('ar_s').value, p=+document.getElementById('ar_p').value;
+  const Vtotal = voc*s;
+  const Itotal = isc*p;
+  const Ptotal = Vtotal*Itotal;
+  document.getElementById('ar_out').classList.remove('empty');
+  document.getElementById('ar_out').innerHTML = `عدد الألواح الكلي = ${s*p} لوح (${s} توالي × ${p} توازي)
+جهد المصفوفة الكلي Voc ≈ ${fmt(Vtotal)} V
+تيار المصفوفة الكلي Isc ≈ ${fmt(Itotal)} A
+القدرة التقريبية للمصفوفة ≈ ${fmt(Ptotal)} W`;
+}
+
+function calcSOC(){
+  const ah=+document.getElementById('sc_ah').value, v=+document.getElementById('sc_v').value, used=+document.getElementById('sc_used').value;
+  const dod = used/ah*100;
+  const soc = 100-dod;
+  const capWh = ah*v;
+  document.getElementById('sc_out').classList.remove('empty');
+  document.getElementById('sc_out').innerHTML = `طاقة البطارية الكلية = ${fmt(capWh)} W·h
+DoD (عمق التفريغ) = ${fmt(dod)}%
+SOC (حالة الشحن) = ${fmt(soc)}%
+${dod>50?'⚠️ تجاوزت النسبة الموصى بها (50%) — يُفضّل تقليل التفريغ لإطالة العمر الافتراضي.':'✅ ضمن الحد الموصى به (≤50%).'}`;
+}
+
+function calcBattBank(){
+  const load=+document.getElementById('bb_load').value, hours=+document.getElementById('bb_hours').value;
+  const sysv=+document.getElementById('bb_sysv').value, bv=+document.getElementById('bb_bv').value;
+  const bah=+document.getElementById('bb_bah').value, dod=+document.getElementById('bb_dod').value;
+  const dailyWh = load*hours;
+  const seriesCount = Math.round(sysv/bv);
+  const usableWhPerBattSet = bv*bah*(dod/100);
+  const setsParallel = Math.ceil(dailyWh/(seriesCount*bv*bah*(dod/100)));
+  const totalBatteries = seriesCount*setsParallel;
+  document.getElementById('bb_out').classList.remove('empty');
+  document.getElementById('bb_out').innerHTML = `الطاقة اليومية المطلوبة للحمل = ${fmt(dailyWh)} W·h
+عدد البطاريات على التوالي (لتحقيق ${sysv}V) = ${seriesCount}
+عدد المجموعات المتوازية اللازمة عند DoD ${dod}% = ${setsParallel}
+👉 إجمالي عدد البطاريات المطلوبة ≈ ${totalBatteries} بطارية`;
+}
+
+function calcPwmMppt(){
+  const v=+document.getElementById('pm_v').value, i=+document.getElementById('pm_i').value;
+  const bv=+document.getElementById('pm_bv').value;
+  const pIn = v*i;
+  const pPWM = bv*i; // current stays same
+  const iMPPT = pIn/bv; // ideal, lossless conversion approx
+  const pMPPT = pIn*0.95; // ~5% conversion loss typical
+  const lossPWM = (1-pPWM/pIn)*100;
+  const lossMPPT = (1-pMPPT/pIn)*100;
+  document.getElementById('pm_out').classList.remove('empty');
+  document.getElementById('pm_out').innerHTML = `القدرة القادمة من اللوح ≈ ${fmt(pIn)} W
+— باستخدام PWM (التيار يبقى ثابتًا): القدرة الناتجة ≈ ${fmt(pPWM)} W، فاقد ≈ ${fmt(lossPWM)}%
+— باستخدام MPPT (يُرفع التيار لتعويض خفض الجهد): القدرة الناتجة ≈ ${fmt(pMPPT)} W، فاقد ≈ ${fmt(lossMPPT)}% فقط`;
+}
+
+function calcBreaker(){
+  const strI=+document.getElementById('bk_string').value, nstr=+document.getElementById('bk_nstr').value;
+  const battI=+document.getElementById('bk_batt').value;
+  const fuseString = strI*1.5;
+  const totalArrayI = strI*nstr;
+  const mainBreaker = totalArrayI*1.25;
+  const battBreaker = battI*1.25;
+  document.getElementById('bk_out').classList.remove('empty');
+  document.getElementById('bk_out').innerHTML = `قيمة فيوز كل String = ${fmt(fuseString)} A
+التيار الكلي للمصفوفة (Isc) = ${fmt(totalArrayI)} A
+قاطع الألواح الرئيسي = ${fmt(mainBreaker)} A
+قاطع البطارية الكلي = ${fmt(battBreaker)} A`;
+}
+
+/* =========================================================
+   ACTIVITY: SYSTEM BUILDER (click-select then click-slot)
+========================================================= */
+let builderType = 'offgrid';
+let builderState = {}; // slotId -> piece
+let selectedPiece = null;
+
+function activityHTML(){
+  return `
+  <div class="crumbs">نشاط عملي</div>
+  <div class="page">
+    <h2>🧩 نشاط: ركّب نظامك الشمسي</h2>
+    <div class="sub">اختر نوع النظام، ثم اضغط على القطعة الصحيحة من الصندوق وضعها في الخانة المناسبة بالمخطط. عند الانتهاء اضغط «تحقق من التركيب».</div>
+
+    <div class="builder-types" id="builderTypes">
+      ${Object.entries(SYSTEM_TYPES).map(([k,v])=>`
+        <div class="type-btn ${k===builderType?'active':''}" onclick="setBuilderType('${k}')">
+          <b>${v.label}</b><span>${v.slots.length} خانات للتركيب</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="builder-wrap">
+      <div class="pool">
+        <h4>صندوق المكوّنات — اضغط لاختيار قطعة ثم اضغط على الخانة المناسبة</h4>
+        <div id="poolPieces"></div>
+      </div>
+      <div class="diagram">
+        <h4 style="color:var(--muted);font-size:.8rem;margin-bottom:10px;">مخطط النظام</h4>
+        <div id="slotsWrap"></div>
+        <div class="builder-actions">
+          <button class="calc-btn" onclick="checkBuilder()">✅ تحقق من التركيب</button>
+          <button class="calc-btn secondary" onclick="resetBuilder()">↺ إعادة تعيين</button>
+        </div>
+        <div class="result-banner" id="builderResult"></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function setBuilderType(k){
+  builderType = k; builderState = {}; selectedPiece = null;
+  renderMain();
+}
+function initActivity(){
+  renderPool();
+  renderSlots();
+}
+function renderPool(){
+  const wrap = document.getElementById('poolPieces');
+  wrap.innerHTML = PIECE_POOL.map(p=>`
+    <span class="piece ${selectedPiece===p?'selected':''}" onclick="selectPiece('${p.replace(/'/g,"\\'")}')">${p}</span>
+  `).join('');
+}
+function selectPiece(p){
+  selectedPiece = (selectedPiece===p) ? null : p;
+  renderPool();
+}
+function renderSlots(){
+  const type = SYSTEM_TYPES[builderType];
+  const wrap = document.getElementById('slotsWrap');
+  wrap.innerHTML = `<div class="slot-row">` + type.slots.map((s,idx)=>{
+    const filled = builderState[s.id];
+    return `${idx>0?'<span class="arrow">←</span>':''}
+      <div class="slot ${filled?'filled':''}" data-slot="${s.id}" onclick="placeInSlot('${s.id}')">
+        ${filled ? filled : s.label}
+      </div>`;
+  }).join('') + `</div>`;
+  document.getElementById('builderResult').className='result-banner';
+}
+function placeInSlot(slotId){
+  if(!selectedPiece){ return; }
+  builderState[slotId] = selectedPiece;
+  selectedPiece = null;
+  renderPool(); renderSlots();
+}
+function resetBuilder(){
+  builderState = {}; selectedPiece=null;
+  renderPool(); renderSlots();
+}
+function checkBuilder(){
+  const type = SYSTEM_TYPES[builderType];
+  let allOk = true, allFilled = true;
+  type.slots.forEach(s=>{
+    const el = document.querySelector(`.slot[data-slot="${s.id}"]`);
+    el.classList.remove('ok','bad');
+    if(!builderState[s.id]){ allFilled=false; return; }
+    if(builderState[s.id]===type.answer[s.id]){ el.classList.add('ok'); }
+    else { el.classList.add('bad'); allOk=false; }
+  });
+  const banner = document.getElementById('builderResult');
+  banner.classList.add('show');
+  if(!allFilled){ banner.className='result-banner show fail'; banner.textContent='⚠️ لم تكتمل كل الخانات بعد — أكمل التركيب أولًا.'; return; }
+  if(allOk){ banner.className='result-banner show win'; banner.textContent='🎉 ممتاز! ركّبت النظام بشكل صحيح تمامًا.'; }
+  else { banner.className='result-banner show fail'; banner.textContent='❌ توجد أخطاء (باللون الأحمر) — راجع الخانات وحاول مجددًا.'; }
+}
+
+/* =========================================================
+   INIT
+========================================================= */
+renderSidebar();
+renderMain();
+</script>
+</body>
+</html>
